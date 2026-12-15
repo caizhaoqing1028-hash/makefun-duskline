@@ -20,6 +20,8 @@ export const fruitMarket = {
     { id: 'clock', type: 'clock', x: 294, y: 112, r: 20, hour: 10, minute: 10, rim: '#455a64' },
     { id: 'bunting', type: 'bunting', x: 0, y: 34, dx: 800, dy: 10, sag: 18, flags: 16, colours: ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#ab47bc'] },
     { id: 'street', type: 'cobbles', x: 400, y: 312, h: 300, colour: '#d6c7b6' },
+    { id: 'potA', type: 'pottedPlant', x: 128, y: 330, s: 0.6, flower: '#ec407a', pot: '#8d6e63' },
+    { id: 'potC', type: 'pottedPlant', x: 536, y: 330, s: 0.6, flower: '#fdd835', pot: '#5c6bc0' },
     { id: 'potD', type: 'pottedPlant', x: 776, y: 340, s: 0.8, flower: '#ff7043', pot: '#d0703c' },
     { id: 'stall1', type: 'stall', x: 196, y: 480, w: 216, h: 132, a: '#e53935', b: '#ffffff', stripes: 7, text: 'APPLES' },
     { id: 'stall2', type: 'stall', x: 586, y: 480, w: 216, h: 132, a: '#1e88e5', b: '#ffffff', stripes: 7, text: 'CITRUS' },
@@ -60,5 +62,6 @@ export const fruitMarket = {
     { id: 'm-awningB', label: 'Shop awning colour', tier: 'fair', kind: 'set', target: 'houseB', set: { awning: '#43a047' } },
     { id: 'm-bakery', label: 'Bakery sign', tier: 'subtle', kind: 'set', target: 'bakery', set: { text: 'BAKERS' } },
     { id: 'm-boxes', label: 'Window boxes gone', tier: 'fair', kind: 'set', target: 'houseD', set: { boxes: null } },
+    { id: 'm-potC', label: 'Doorstep flower colour', tier: 'subtle', kind: 'set', target: 'potC', set: { flower: '#ef5350' } },
   ],
 };

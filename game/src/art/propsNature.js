@@ -95,6 +95,15 @@ export const natureProps = {
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = shade(it.colour, -0.22);
+    for (let i = 0; i < 140; i += 1) {
+      const x = -400 + jitter(lip, i) * 800;
+      const y = lip + 6 + jitter(lip + 7, i) * 110;
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.restore();
   },
 
   /** A round-crowned tree with an optional number of fruits. */

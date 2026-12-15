@@ -5,6 +5,17 @@ import { INK, circle, ellipse, fillInk, gloss, groundShadow, line, poly, rect, r
 /** A window: frame, panes, optional open shutters and a lit glow. */
 function windowBox(ctx, x, y, w, h, it) {
   rect(ctx, x, y, w, h, it.lit ? '#ffe9a6' : vgrad(ctx, y, y + h, ['#bfe3ff', '#7fb6e6']), 1.8);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(x + 1, y + 1);
+  ctx.lineTo(x + w * 0.3, y + 1);
+  ctx.quadraticCurveTo(x + w * 0.12, y + h * 0.5, x + 1, y + h * 0.8);
+  ctx.closePath();
+  ctx.moveTo(x + w - 1, y + 1);
+  ctx.lineTo(x + w * 0.7, y + 1);
+  ctx.quadraticCurveTo(x + w * 0.88, y + h * 0.5, x + w - 1, y + h * 0.8);
+  ctx.closePath();
+  ctx.fill();
   line(ctx, x + w / 2, y, x + w / 2, y + h, 1.5);
   line(ctx, x, y + h / 2, x + w, y + h / 2, 1.5);
   if (it.shutters) {

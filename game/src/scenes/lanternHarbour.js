@@ -32,6 +32,8 @@ export const lanternHarbour = {
     { id: 'buoy1', type: 'buoy', x: 430, y: 466, colour: '#ff7043' },
     { id: 'boat3', type: 'boat', x: 640, y: 516, s: 0.8, hull: '#8e24aa', sail: false, portholes: 2 },
     { id: 'buoy2', type: 'buoy', x: 760, y: 470, colour: '#43a047' },
+    { id: 'fish', type: 'fish', x: 470, y: 372, colour: '#ffb74d' },
+    { id: 'fish2', type: 'fish', x: 750, y: 520, s: 0.8, flip: true, colour: '#4fc3f7' },
     { id: 'stall', type: 'stall', x: 150, y: 476, w: 180, h: 120, a: '#8e24aa', b: '#ffffff', stripes: 6, text: 'LANTERNS' },
     { id: 'jar1', type: 'jar', x: 104, y: 424, fill: '#ff7043' },
     { id: 'jar2', type: 'jar', x: 140, y: 424, fill: '#ffb300' },
@@ -41,6 +43,8 @@ export const lanternHarbour = {
     { id: 'lamp', type: 'lampPost', x: 376, y: 472, s: 0.84, glow: LAMP },
     { id: 'crate', type: 'crate', x: 330, y: 560, fruit: 'orange' },
     { id: 'cat', type: 'cat', x: 230, y: 566, colour: '#546e7a', spot: '#ffffff' },
+    { id: 'bucket', type: 'bucket', x: 166, y: 596, colour: '#29b6f6', spade: false },
+    { id: 'flowersQ', type: 'flowers', x: 290, y: 600, n: 4, gap: 16, colours: ['#ec407a', '#ffffff'] },
     { id: 'bench', type: 'bench', x: 92, y: 576, colour: '#6d4c41' },
   ],
   pool: [
@@ -64,5 +68,8 @@ export const lanternHarbour = {
     { id: 'h-gull', label: 'Gull gone', tier: 'subtle', kind: 'remove', target: 'gull2' },
     { id: 'h-light', label: 'Lighthouse stripes', tier: 'subtle', kind: 'set', target: 'farLight', set: { stripes: 2 } },
     { id: 'h-hoop', label: 'Barrel hoop colour', tier: 'subtle', kind: 'set', target: 'barrel', set: { hoop: '#fdd835' } },
+    { id: 'h-fish', label: 'Leaping fish gone', tier: 'fair', kind: 'remove', target: 'fish' },
+    { id: 'h-bucket', label: 'Bucket colour', tier: 'subtle', kind: 'set', target: 'bucket', set: { colour: '#ffca28' } },
+    { id: 'h-fish2', label: 'Fish colour', tier: 'subtle', kind: 'set', target: 'fish2', set: { colour: '#ef5350' } },
   ],
 };

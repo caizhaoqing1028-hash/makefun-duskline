@@ -1,5 +1,5 @@
 [
-  { "name": "1-cover-hunt-before-the-dusk.jpg", "query": "?shot=cover&seed=1" },
+  { "name": "1-cover-hunt-before-the-dusk.jpg", "query": "?shot=cover&seed=6" },
   { "name": "2-lantern-hint-lights-the-dark.jpg", "query": "?shot=hint&seed=1" },
   { "name": "3-harder-set-miss-feeds-the-shadow.jpg", "query": "?shot=hard&seed=1" },
   { "name": "4-scene-result-stars.jpg", "query": "?shot=result&seed=1" }

@@ -134,18 +134,18 @@ export function drawDusk(ctx, px, hunt, glows) {
       ctx.lineTo(px + future, PANEL_Y + PANEL_H);
       ctx.stroke();
       ctx.setLineDash([]);
-      const tag = `${WARNING_SECONDS}s`;
+      const tag = `DUSK IN ${WARNING_SECONDS}s`;
       ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
       const tw = ctx.measureText(tag).width + 14;
       const tx = Math.max(px + 4, Math.min(px + PANEL_W - tw - 4, px + future - tw / 2));
       ctx.fillStyle = '#ffab2e';
       ctx.beginPath();
-      ctx.roundRect(tx, PANEL_Y + 6, tw, 22, 11);
+      ctx.roundRect(tx, PANEL_Y + PANEL_H - 30, tw, 22, 11);
       ctx.fill();
       ctx.fillStyle = '#2c2342';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tag, tx + tw / 2, PANEL_Y + 18);
+      ctx.fillText(tag, tx + tw / 2, PANEL_Y + PANEL_H - 18);
     }
   }
   ctx.restore();
