@@ -19,6 +19,11 @@ export function currentMessage(hunt) {
     if (ev.type === 'miss') return { text: `MISS · SHADOW +${ev.penalty}s · COMBO RESET`, colour: '#ff9a9a' };
     if (ev.type === 'lantern') return { text: 'LANTERN −1 · ONE IS INSIDE THE CIRCLE · STAYS LIT · COMBO RESET', colour: '#ffd38a' };
     if (ev.type === 'noLantern') return { text: 'NO LANTERNS LEFT', colour: '#ff9a9a' };
+    const before = hunt.events[hunt.events.indexOf(ev) - 1];
+    if (ev.type === 'swallowed' && before?.type === 'miss' && before.at === ev.at) {
+      return { text: `MISS · SHADOW +${before.penalty}s · IT SWALLOWED A HIDDEN ONE`, colour: '#ff9a9a' };
+    }
+    if (ev.type === 'swallowed') return { text: 'THE DUSK SWALLOWED A HIDDEN ONE · NOW HALF POINTS · A LANTERN RESCUES IT', colour: '#ffc4f3' };
   }
   return { text: warningText(w), colour: w.soon > 0 ? '#ffb84d' : w.dark > 0 ? '#ffc4f3' : '#e8f4ff', urgent: w.soon > 0 };
 }

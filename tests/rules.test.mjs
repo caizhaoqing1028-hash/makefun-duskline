@@ -163,6 +163,19 @@ test('picking keeps hit circles apart, fills the count and repeats with the seed
   for (const x of a) for (const y of a) if (x !== y) assert.ok(Math.hypot(x.m.cx - y.m.cx, x.m.cy - y.m.cy) > 60);
 });
 
+test('the dusk swallowing an unfound difference is an event that names no place', () => {
+  const h = fresh();
+  advance(h, 10);
+  assert.equal(h.events.filter((e) => e.type === 'swallowed').length, 0);
+  advance(h, 5);
+  const ev = h.events.filter((e) => e.type === 'swallowed');
+  assert.equal(ev.length, 1);
+  assert.equal(ev[0].x, undefined);
+  assert.equal(h.swallowed, 1);
+  useLantern(h);
+  assert.equal(h.swallowed, 0);
+});
+
 test('differenceAt picks the nearest unfound circle', () => {
   const h = fresh();
   assert.equal(differenceAt(h, 95, 105).id, 'a');

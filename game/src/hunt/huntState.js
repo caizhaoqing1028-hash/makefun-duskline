@@ -37,13 +37,30 @@ export function remaining(hunt) {
   return hunt.diffs.length - hunt.found.size;
 }
 
-/** Let `dt` real seconds pass: the dusk advances, and night ends the hunt. */
+/** How many unfound differences the dusk has swallowed (dark, outside every lantern). */
+export function swallowedCount(hunt) {
+  let n = 0;
+  for (const d of hunt.diffs) if (!hunt.found.has(d.id) && isDark(d.m.cx, d.m.cy, hunt.fraction, hunt.from, hunt.lanterns)) n += 1;
+  return n;
+}
+
+/**
+ * Let `dt` real seconds pass: the dusk advances, an event marks each moment it swallows another
+ * unfound difference (never saying where), and night ends the hunt.
+ */
 export function advance(hunt, dt) {
   hunt.clock += dt;
   if (hunt.outcome) return;
   hunt.t += dt;
   hunt.fraction = duskFraction(hunt.t, hunt.level.dusk);
+  noteSwallowed(hunt);
   if (hunt.fraction >= 1) finish(hunt, OUTCOME_NIGHT);
+}
+
+function noteSwallowed(hunt) {
+  const n = swallowedCount(hunt);
+  if (n > (hunt.swallowed ?? 0)) hunt.events.push({ type: 'swallowed', at: hunt.clock, count: n });
+  hunt.swallowed = n;
 }
 
 /** The unfound difference whose hit circle holds scene point (x, y), nearest first, or null. */
@@ -76,6 +93,7 @@ export function tap(hunt, x, y) {
     hunt.found.set(d.id, { at: hunt.clock, lit, points, combo: hunt.combo, order: hunt.found.size + 1 });
     const ev = { type: 'find', at: hunt.clock, x: d.m.cx, y: d.m.cy, r: d.m.r, lit, points, combo: hunt.combo, id: d.id, label: d.label };
     hunt.events.push(ev);
+    hunt.swallowed = swallowedCount(hunt);
     if (remaining(hunt) === 0) finish(hunt, OUTCOME_CLEAR);
     return ev;
   }
@@ -92,6 +110,7 @@ export function tap(hunt, x, y) {
   hunt.misses.push({ x, y, at: hunt.clock, t: hunt.t });
   const ev = { type: 'miss', at: hunt.clock, x, y, penalty };
   hunt.events.push(ev);
+  noteSwallowed(hunt);
   if (hunt.fraction >= 1) finish(hunt, OUTCOME_NIGHT);
   return ev;
 }
@@ -112,6 +131,7 @@ export function useLantern(hunt) {
   hunt.combo = 0;
   const ev = { type: 'lantern', at: hunt.clock, ...circle };
   hunt.events.push(ev);
+  hunt.swallowed = swallowedCount(hunt);
   return ev;
 }
 
