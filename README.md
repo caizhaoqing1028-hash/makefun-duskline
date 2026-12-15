@@ -1,0 +1,53 @@
+# DUSKLINE
+
+A spot the difference game where **the sun sets across both pictures**. A line of dusk sweeps over
+the two near-identical scenes; a difference the dusk has swallowed is still there but dim, and worth
+half. Hunt the strip the dusk reaches next, or take the easy finds in the light?
+
+- **Six original scenes**, painted in code by our own prop library: Lighthouse Cove, Fruit Market
+  Lane, Glasshouse Garden, Hilltop Station, Toymaker's Attic, Lantern Harbour Festival.
+- **Differences hidden by design** in the scenes' own objects (a missing chimney, a sail stripe, a
+  clock hand, a lemon turned lime, a mirrored wheelbarrow): 108 designed into the pools, 5 to 10 picked a run
+  by seed. Every one is measured from the pixels (size, contrast, hit circle) and dropped if unfair.
+- **Sets that raise the difficulty**: more differences, more subtle ones, less daylight per
+  difference, fewer lanterns and a bigger misclick penalty, scene by scene.
+- **Lantern hint**: lights a circle that holds one unfound difference and keeps it lit for good;
+  costs a lantern and the combo.
+- **Misclick**: the dusk jumps forward (`SHADOW +5s`) and the combo breaks.
+- Rings pop on both pictures with sparks and points; green in daylight, magenta at dusk.
+
+## Play
+
+Open `game/index.html` from any static server (`node tools/serve.mjs`, then
+http://localhost:8137/game/). Mouse: click a difference on either picture. Keyboard: arrows/WASD
+move the cursor (Shift for big steps), Space marks, H lantern, P pause, Enter next, Esc map, R replay,
+M mute, 1–6 pick a scene. No build step, no network.
+
+## Layout
+
+```
+game/src/main.js                       boot, screens and loop
+game/src/pressure/                     the dusk line (timePressureInTheFrame.js) and its drawing (duskLayer.js)
+game/src/hints/hintThatBehaves.js      the lantern
+game/src/hunt/                         a level's rules (huntState.js) and setup (prepareScene.js)
+game/src/differences/                  kinds, fairness measure, seeded picking
+game/src/levels/setsThatRaiseTheDifficulty.js
+game/src/feel/                         find mark, miss feedback, synthesized sound
+game/src/hud/                          counter, top bar, dusk bar, messages
+game/src/scenes/                       the six scenes and their difference pools
+game/src/art/                          the prop library and scene painter
+game/src/screens/  input/  save/  shots/  render/  core/
+```
+
+## Tests
+
+- `node --test tests/rules.test.mjs`: hunt rules, dusk geometry, lantern, levels, pools, picking.
+- `node tools/run-pixel-tests.mjs` (with the dev server on): for every scene and six seeds, the set
+  size, fairness, no overlapping hit circles, the panels differ only inside declared differences,
+  seeded repeatability, and that tapping every difference clears the scene.
+- `node tools/shoot.mjs`: the four screenshots, real headless-Chrome renders of `?shot=` scenes.
+
+## Hand-in
+
+`main.ts` copies `game/` and `screenshots/` to `/output` and writes `dossier.json` with the kit's
+`vendor/makefun-game.ts` (unchanged). MIT licensed.

@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DUSKLINE pixel tests</title>
+<pre id="report">running</pre>
+<script type="module">
+// Browser tests on real canvases, for every scene and several seeds: the set has the level's
+// count; every difference passes the fairness bars; no two hit circles overlap; the two pictures
+// differ only inside the declared differences' boxes; the same seed picks the same set; and tapping
+// every difference clears the scene.
+import { prepareScene } from '../game/src/hunt/prepareScene.js';
+import { unfairReason, circlesApart, measureChange } from '../game/src/differences/fairButNotObvious.js';
+import { createHunt, tap } from '../game/src/hunt/huntState.js';
+import { LEVELS } from '../game/src/levels/setsThatRaiseTheDifficulty.js';
+
+const SEEDS = [1, 2, 3, 42, 99, 2026];
+const results = [];
+const check = (ok, name) => results.push({ ok: !!ok, name });
+const px = (c) => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, 800, 600).data;
+
+for (let li = 0; li < LEVELS.length; li += 1) {
+  for (const seed of SEEDS) {
+    const p = prepareScene(li, seed);
+    const tag = `${p.scene.id} seed ${seed}`;
+    check(p.diffs.length === LEVELS[li].diffs, `${tag}: ${p.diffs.length} differences (want ${LEVELS[li].diffs})`);
+    for (const d of p.diffs) check(!unfairReason(d.m), `${tag}: ${d.id} fair (${unfairReason(d.m) ?? 'ok'})`);
+    for (const a of p.diffs) for (const b of p.diffs) if (a !== b && a.id < b.id) check(circlesApart(a.m, b.m), `${tag}: ${a.id} and ${b.id} apart`);
+    const L = px(p.left);
+    const R = px(p.right);
+    let stray = 0;
+    for (let y = 0; y < 600; y += 1) {
+      for (let x = 0; x < 800; x += 1) {
+        const i = (y * 800 + x) * 4;
+        const d = Math.abs(L[i] - R[i]) + Math.abs(L[i + 1] - R[i + 1]) + Math.abs(L[i + 2] - R[i + 2]);
+        if (d === 0) continue;
+        const inside = p.diffs.some((f) => x >= f.m.box.x0 - 3 && x <= f.m.box.x1 + 3 && y >= f.m.box.y0 - 3 && y <= f.m.box.y1 + 3);
+        if (!inside) stray += 1;
+      }
+    }
+    check(stray === 0, `${tag}: panels differ only at declared differences (${stray} stray pixels)`);
+    const again = prepareScene(li, seed);
+    check(again.diffs.map((d) => d.id).join() === p.diffs.map((d) => d.id).join(), `${tag}: same seed, same set`);
+    const h = createHunt(p.level, p.diffs, p.huntRng());
+    for (const d of p.diffs) tap(h, d.m.cx, d.m.cy);
+    check(h.outcome === 'clear' && h.misses.length === 0, `${tag}: tapping every difference clears the scene`);
+  }
+}
+const failed = results.filter((r) => !r.ok);
+document.getElementById('report').textContent = `${results.length - failed.length} passed, ${failed.length} failed\n${failed.map((f) => 'FAIL ' + f.name).join('\n')}`;
+window.__testResult = { passed: results.length - failed.length, failed: failed.map((f) => f.name) };
+window.__testsDone = true;
+</script>

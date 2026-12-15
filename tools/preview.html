@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Scene preview</title>
+<style>body{margin:0;background:#222;color:#fff;font:14px sans-serif} canvas{display:block;margin:4px} pre{margin:4px}</style>
+<div id="out"></div>
+<script type="module">
+// ?scene=<file name without .js>: paints the scene's base and all-differences pictures and lists
+// every pool difference's measured pixels and fairness.
+import { renderSceneCanvas } from '../game/src/art/drawScene.js';
+import { applyDifference, applyDifferences } from '../game/src/differences/differenceKinds.js';
+import { measureChange, unfairReason, measuredTier } from '../game/src/differences/fairButNotObvious.js';
+const name = new URLSearchParams(location.search).get('scene') ?? 'lighthouseCove';
+const mod = await import(`../game/src/scenes/${name}.js`);
+const scene = Object.values(mod)[0];
+const make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const base = renderSceneCanvas(scene.items, make);
+const all = renderSceneCanvas(applyDifferences(scene.items, scene.pool), make);
+const out = document.getElementById('out');
+const row = document.createElement('div');
+row.style.display = 'flex';
+row.append(base, all);
+out.append(row);
+const bd = base.getContext('2d').getImageData(0, 0, 800, 600).data;
+const lines = [];
+const g = all.getContext('2d');
+for (const d of scene.pool) {
+  const c = renderSceneCanvas(applyDifference(scene.items, d), make);
+  const m = measureChange(bd, c.getContext('2d').getImageData(0, 0, 800, 600).data, 800, 600);
+  lines.push(`${d.id.padEnd(16)} ${d.tier.padEnd(7)} measured ${measuredTier(m).padEnd(7)} px ${String(m.count).padStart(6)} contrast ${m.contrast.toFixed(0).padStart(4)} r ${m.r.toFixed(0)} at ${m.cx.toFixed(0)},${m.cy.toFixed(0)} ${unfairReason(m) ?? 'FAIR'}`);
+  g.strokeStyle = '#ff00ff'; g.lineWidth = 2; g.beginPath(); g.arc(m.cx, m.cy, m.r, 0, 7); g.stroke();
+}
+const pre = document.createElement('pre');
+pre.id = 'report';
+pre.textContent = lines.join('\n');
+out.append(pre);
+window.__ready = true;
+</script>
