@@ -1,7 +1,7 @@
 // The mark on each find: a thick ring pops onto both pictures (overshoot, then settles), a burst
 // of sparks flies out, and the points float up from it. Green for a find in daylight, magenta for
 // one rescued from the dusk; a numbered badge keeps the order of finds.
-import { toScreen, SCALE } from '../render/layout.js';
+import { toScreen, SCALE, PANEL_W } from '../render/layout.js';
 
 const POP = 0.32;
 const SPARK = 0.7;
@@ -51,7 +51,7 @@ export function drawFoundMarks(ctx, px, hunt, showPoints) {
     ctx.textBaseline = 'middle';
     ctx.fillText(String(f.order), bx, by + 1);
     if (age < SPARK) drawSparks(ctx, c.x, c.y, r, age / SPARK, colour);
-    if (showPoints && age < FLOAT) drawPoints(ctx, c.x, c.y - r - 10 - (age / FLOAT) * 34, f, 1 - Math.max(0, (age - FLOAT * 0.6) / (FLOAT * 0.4)));
+    if (showPoints && age < FLOAT) drawPoints(ctx, px, c.x, Math.max(96, c.y - r - 10 - (age / FLOAT) * 34), f, 1 - Math.max(0, (age - FLOAT * 0.6) / (FLOAT * 0.4)));
     ctx.restore();
   }
 }
@@ -77,11 +77,14 @@ function drawSparks(ctx, x, y, r, t, colour) {
   ctx.restore();
 }
 
-function drawPoints(ctx, x, y, f, alpha) {
+/** The points rising from a find, kept wholly inside the picture at px. */
+function drawPoints(ctx, px, cx, y, f, alpha) {
   const text = f.lit ? `+${f.points} LIT${f.combo > 1 ? ` ×${f.combo}` : ''}` : `+${f.points} DUSK${f.combo > 1 ? ` ×${f.combo}` : ''}`;
   ctx.save();
   ctx.globalAlpha = Math.max(0, alpha);
   ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
+  const half = ctx.measureText(text).width / 2 + 6;
+  const x = Math.max(px + half, Math.min(px + PANEL_W - half, cx));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 5;

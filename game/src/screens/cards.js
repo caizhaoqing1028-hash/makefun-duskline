@@ -4,17 +4,22 @@ import { VIEW_W, VIEW_H } from '../render/layout.js';
 import { LEVELS, secondsPerDifference } from '../levels/setsThatRaiseTheDifficulty.js';
 import { DUSK_COLOUR, LIT_COLOUR } from '../feel/markThatSatisfies.js';
 
-function card(ctx, w, h, y) {
+function card(ctx, w, h, y, dim = true) {
   const x = (VIEW_W - w) / 2;
   ctx.save();
-  ctx.fillStyle = 'rgba(20,14,48,0.45)';
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (dim) {
+    ctx.fillStyle = 'rgba(20,14,48,0.45)';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+  ctx.shadowColor = 'rgba(20,14,48,0.5)';
+  ctx.shadowBlur = 18;
   ctx.fillStyle = '#fff8ec';
   ctx.strokeStyle = '#2c2342';
   ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 18);
   ctx.fill();
+  ctx.shadowBlur = 0;
   ctx.stroke();
   ctx.restore();
   return x;
@@ -60,62 +65,62 @@ function star(ctx, x, y, r, on) {
   ctx.stroke();
 }
 
-/** The result card; `progress` is the saved stars per scene, to draw the path. */
+/**
+ * The result card, compact and undimmed so every ring on both pictures stays in view; `progress`
+ * is the saved stars per scene, to draw the six-scene path.
+ */
 export function drawResultCard(ctx, prep, hunt, progress) {
-  const w = 600;
-  const x = card(ctx, w, 384, 150);
+  const w = 460;
+  const y0 = 196;
+  const x = card(ctx, w, 318, y0, false);
   const cx = VIEW_W / 2;
   const clear = hunt.outcome === 'clear';
-  text(ctx, clear ? 'SCENE CLEAR BEFORE NIGHT' : 'NIGHT FELL', cx, 186, 32, clear ? '#1a9a52' : '#5a3fb0');
+  text(ctx, clear ? 'SCENE CLEAR BEFORE NIGHT' : 'NIGHT FELL', cx, y0 + 30, 26, clear ? '#1a9a52' : '#5a3fb0');
   const st = hunt.stars;
-  for (let i = 0; i < 3; i += 1) star(ctx, cx - 60 + i * 60, 236, 24, i < st.count);
+  for (let i = 0; i < 3; i += 1) star(ctx, cx - 52 + i * 52, y0 + 72, 20, i < st.count);
   const rows = [
-    ['FOUND', `${hunt.found.size} / ${hunt.diffs.length}`],
-    ['IN DAYLIGHT  ×100', `${hunt.litFinds}`],
-    ['AT DUSK  ×50', `${hunt.duskFinds}`],
-    ['MISSES', `${hunt.misses.length}`],
-    ['BEST COMBO', `×${hunt.bestCombo}`],
-    ['DAYLIGHT LEFT', clear ? `${Math.round(hunt.level.dusk - hunt.t)}s  +${hunt.bonus}` : '0s'],
+    ['FOUND', `${hunt.found.size} / ${hunt.diffs.length}`, '#2c2342'],
+    ['IN DAYLIGHT', `${hunt.litFinds}`, '#1a9a52'],
+    ['AT DUSK (HALF)', `${hunt.duskFinds}`, '#c42aa8'],
+    ['MISSES', `${hunt.misses.length}`, '#2c2342'],
+    ['BEST COMBO', `×${hunt.bestCombo}`, '#2c2342'],
+    ['LIGHT LEFT', clear ? `${Math.round(hunt.level.dusk - hunt.t)}s` : '0s', '#2c2342'],
   ];
-  rows.forEach(([k, v], i) => {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const rx = x + 40 + col * 270;
-    const ry = 290 + row * 34;
-    text(ctx, k, rx, ry, 17, '#6b5a7a', 'left');
-    text(ctx, v, rx + 230, ry, 21, i === 1 ? '#1a9a52' : i === 2 ? '#c42aa8' : '#2c2342', 'right');
+  rows.forEach(([k, v, c], i) => {
+    const rx = x + 26 + (i % 2) * 214;
+    const ry = y0 + 114 + Math.floor(i / 2) * 27;
+    text(ctx, k, rx, ry, 14, '#6b5a7a', 'left');
+    text(ctx, v, rx + 186, ry, 19, c, 'right');
   });
-  text(ctx, `SCORE ${hunt.score.toLocaleString('en-US')}`, cx, 408, 30, '#2c2342');
+  text(ctx, `SCORE ${hunt.score.toLocaleString('en-US')}`, cx, y0 + 208, 26, '#2c2342');
   const goals = [
     [st.all, 'all found'],
     [st.daylight, '70% in daylight'],
     [st.careful, '≤ 1 miss'],
   ];
-  ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-  goals.forEach(([ok, label], i) => text(ctx, `${ok ? '★' : '☆'} ${label}`, cx - 190 + i * 190, 440, 15, ok ? '#b07d00' : '#9a8fa6'));
-  // The scene path: six stops, this one ringed.
+  goals.forEach(([ok, label], i) => text(ctx, `${ok ? '★' : '☆'} ${label}`, cx - 140 + i * 140, y0 + 236, 13, ok ? '#b07d00' : '#9a8fa6'));
   const n = LEVELS.length;
   for (let i = 0; i < n; i += 1) {
-    const px = cx - ((n - 1) * 70) / 2 + i * 70;
-    const py = 484;
+    const px = cx - ((n - 1) * 54) / 2 + i * 54;
+    const py = y0 + 266;
     if (i < n - 1) {
       ctx.strokeStyle = '#2c2342';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(px + 14, py);
-      ctx.lineTo(px + 56, py);
+      ctx.moveTo(px + 12, py);
+      ctx.lineTo(px + 42, py);
       ctx.stroke();
     }
     const got = progress[i] ?? 0;
     ctx.beginPath();
-    ctx.arc(px, py, 13, 0, Math.PI * 2);
+    ctx.arc(px, py, 12, 0, Math.PI * 2);
     ctx.fillStyle = got > 0 ? LIT_COLOUR : '#e5dcf0';
     if (i === prep.index && !clear) ctx.fillStyle = DUSK_COLOUR;
     ctx.fill();
     ctx.lineWidth = i === prep.index ? 4 : 2;
     ctx.strokeStyle = '#2c2342';
     ctx.stroke();
-    text(ctx, String(i + 1), px, py + 1, 14, '#2c2342');
+    text(ctx, String(i + 1), px, py + 1, 13, '#2c2342');
   }
-  text(ctx, clear ? 'ENTER next scene · R replay · ESC map' : 'R try again · ESC map', cx, 515, 17, '#e2601a');
+  text(ctx, clear ? 'ENTER next scene · R replay · ESC map' : 'R try again · ESC map', cx, y0 + 298, 15, '#e2601a');
 }
