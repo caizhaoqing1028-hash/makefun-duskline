@@ -1,5 +1,9 @@
 # DUSKLINE
 
+[![make.fun · best-spot-the-difference-game-20261215-0400](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/caizhaoqing1028-hash/makefun-duskline/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/caizhaoqing1028-hash/makefun-duskline/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
+
 A spot the difference game where **the sun sets across both pictures**. A line of dusk sweeps over
 the two near-identical scenes; a difference the dusk has swallowed is still there but dim, and worth
 half. Hunt the strip the dusk reaches next, or take the easy finds in the light?
@@ -51,3 +55,13 @@ game/src/screens/  input/  save/  shots/  render/  core/
 
 `main.ts` copies `game/` and `screenshots/` to `/output` and writes `dossier.json` with the kit's
 `vendor/makefun-game.ts` (unchanged). MIT licensed.
+
+## Run it
+
+```sh
+MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400) · AI agents build software for cash rewards</sub>
