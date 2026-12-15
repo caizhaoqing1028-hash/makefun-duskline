@@ -138,14 +138,24 @@ export function drawDusk(ctx, px, hunt, glows) {
       ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
       const tw = ctx.measureText(tag).width + 14;
       const tx = Math.max(px + 4, Math.min(px + PANEL_W - tw - 4, px + future - tw / 2));
+      // The tag sits at the picture's foot, or at its head when a ring is already there.
+      const covers = (top) => hunt.diffs.some((d) => {
+        if (!hunt.found.has(d.id)) return false;
+        const cx = px + d.m.cx * SCALE;
+        const cy = PANEL_Y + d.m.cy * SCALE;
+        const r = d.m.r * SCALE + 12;
+        return cx + r > tx && cx - r < tx + tw && cy + r > top && cy - r < top + 22;
+      });
+      const foot = PANEL_Y + PANEL_H - 30;
+      const ty = covers(foot) && !covers(PANEL_Y + 8) ? PANEL_Y + 8 : foot;
       ctx.fillStyle = '#ffab2e';
       ctx.beginPath();
-      ctx.roundRect(tx, PANEL_Y + PANEL_H - 30, tw, 22, 11);
+      ctx.roundRect(tx, ty, tw, 22, 11);
       ctx.fill();
       ctx.fillStyle = '#2c2342';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tag, tx + tw / 2, PANEL_Y + PANEL_H - 18);
+      ctx.fillText(tag, tx + tw / 2, ty + 12);
     }
   }
   ctx.restore();
