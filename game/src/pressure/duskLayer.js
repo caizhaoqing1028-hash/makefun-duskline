@@ -101,6 +101,23 @@ export function drawDusk(ctx, px, hunt, glows) {
     ctx.strokeStyle = '#ffc44f';
     ctx.stroke();
     ctx.setLineDash([]);
+    const found = hunt.found.has(l.target);
+    const tag = found ? 'LANTERN · FOUND' : 'LANTERN · 1 HIDDEN INSIDE';
+    ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+    const tw = ctx.measureText(tag).width + 16;
+    const tx = Math.max(px + 4, Math.min(px + PANEL_W - tw - 4, cx - tw / 2));
+    const ty = cy - r - 26 < PANEL_Y + 34 ? cy + r + 6 : cy - r - 26;
+    ctx.fillStyle = '#ffc44f';
+    ctx.beginPath();
+    ctx.roundRect(tx, ty, tw, 20, 10);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#2c2342';
+    ctx.stroke();
+    ctx.fillStyle = '#2c2342';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, tx + tw / 2, ty + 10.5);
   }
   // Where the dusk will be in ten seconds.
   if (!hunt.outcome) {

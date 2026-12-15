@@ -370,6 +370,58 @@ export const townProps = {
     gloss(ctx, 0, -r, r * 0.7, Math.PI * 1.1, Math.PI * 1.4);
   },
 
+  /** A sandcastle: three towers, crenellations, a door and a flag of `flag` colour. */
+  sandcastle(ctx, it) {
+    const c = it.colour ?? '#f2c879';
+    rect(ctx, -34, -26, 68, 26, c, 1.6);
+    for (const [x, w, h] of [[-34, 18, 46], [-9, 18, 56], [16, 18, 46]]) {
+      rect(ctx, x, -h, w, h - 26, shade(c, 0.08), 1.6);
+      for (let k = 0; k < 3; k += 1) rect(ctx, x + k * 6, -h - 5, 5, 5, shade(c, 0.08), 1.2);
+    }
+    rrect(ctx, -6, -16, 12, 16, [6, 6, 0, 0], shade(c, -0.35), 1.4);
+    if (it.flag) {
+      line(ctx, 0, -60, 0, -80, 1.5);
+      poly(ctx, [0, -80, 14, -75, 0, -70], it.flag, 1.2);
+    }
+  },
+
+  /** A fish leaping from the water in an arc. */
+  fish(ctx, it) {
+    const c = it.colour ?? '#ffa726';
+    ctx.save();
+    ctx.rotate(-0.5);
+    ellipse(ctx, 0, -14, 16, 8, c, 1.5);
+    poly(ctx, [-14, -14, -26, -22, -24, -6], shade(c, -0.15), 1.4);
+    circle(ctx, 9, -16, 2, INK, 0.5);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-16, 4, 10, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+  },
+
+  /** A washing line between two posts with `colours` cloths pegged on it. */
+  laundry(ctx, it) {
+    const w = it.w ?? 140;
+    line(ctx, -w / 2, 0, -w / 2, -70, 3, '#6d4c41');
+    line(ctx, w / 2, 0, w / 2, -70, 3, '#6d4c41');
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -66);
+    ctx.quadraticCurveTo(0, -52, w / 2, -66);
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    const cs = it.colours;
+    cs.forEach((c, i) => {
+      const x = -w / 2 + ((i + 0.5) * w) / cs.length;
+      const t = (i + 0.5) / cs.length;
+      const y = -66 + 14 * 4 * t * (1 - t) * 0.9;
+      if (i % 2) poly(ctx, [x - 10, y, x + 10, y, x + 12, y + 22, x - 12, y + 22], c, 1.3);
+      else poly(ctx, [x - 12, y, x + 12, y, x + 8, y + 26, x + 3, y + 10, x - 3, y + 10, x - 8, y + 26], c, 1.3);
+    });
+  },
+
   /** A round lantern hanging on a short cord; `glow` lights it at dusk. */
   paperLantern(ctx, it) {
     const r = it.r ?? 12;

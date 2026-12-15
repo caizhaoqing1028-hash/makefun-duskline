@@ -351,6 +351,38 @@ export const indoorProps = {
     rect(ctx, -w * 0.25, -h * 0.14, w * 0.5, 4, 'rgba(44,35,66,0.5)', 0);
   },
 
+  /** A corner cobweb with `rings` rings, and a spider when `spider` is set. */
+  cobweb(ctx, it) {
+    const r = it.r ?? 60;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 1.3;
+    for (let k = 0; k <= 4; k += 1) {
+      const a = (k / 4) * (Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.stroke();
+    }
+    for (let ring = 1; ring <= (it.rings ?? 3); ring += 1) {
+      const rr = (r * ring) / ((it.rings ?? 3) + 0.4);
+      ctx.beginPath();
+      for (let k = 0; k <= 4; k += 1) {
+        const a = (k / 4) * (Math.PI / 2);
+        const x = Math.cos(a) * rr;
+        const y = Math.sin(a) * rr;
+        if (k === 0) ctx.moveTo(x, y);
+        else ctx.quadraticCurveTo(Math.cos(a - Math.PI / 8) * rr * 0.8, Math.sin(a - Math.PI / 8) * rr * 0.8, x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (it.spider) {
+      line(ctx, r * 0.45, r * 0.45, r * 0.45, r * 0.75, 1);
+      circle(ctx, r * 0.45, r * 0.8, 5, '#3e2723', 1);
+    }
+  },
+
   /** A bin with a coloured lid. */
   bin(ctx, it) {
     poly(ctx, [-16, -46, 16, -46, 12, 0, -12, 0], it.colour ?? '#78909c', 1.6);

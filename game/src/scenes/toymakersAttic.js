@@ -19,6 +19,8 @@ export const toymakersAttic = {
     { id: 'blocksS', type: 'blocks', x: 556, y: 180, letters: 'AB' },
     { id: 'robot', type: 'robot', x: 630, y: 180, s: 1, colour: '#90a4ae', eyes: '#4fc3f7' },
     { id: 'topS', type: 'spinTop', x: 700, y: 180, colour: '#26a69a' },
+    { id: 'web', type: 'cobweb', x: 252, y: 0, r: 70, rings: 3, spider: true },
+    { id: 'teddyS', type: 'teddy', x: 262, y: 320, s: 0.45, colour: '#f48fb1', bow: '#7e57c2' },
     { id: 'shelf3', type: 'shelf', x: 180, y: 330, w: 230 },
     { id: 'books2', type: 'books', x: 150, y: 320, colours: ['#00897b', '#ff7043', '#5c6bc0', '#fdd835', '#e53935', '#6d4c41'], lean: true },
     { id: 'frame', type: 'frame', x: 640, y: 350, w: 86, h: 62, sun: true },
@@ -52,5 +54,8 @@ export const toymakersAttic = {
     { id: 'a-sun', label: 'Painted sun gone', tier: 'subtle', kind: 'set', target: 'frame', set: { sun: false } },
     { id: 'a-clock', label: 'Clock time', tier: 'subtle', kind: 'set', target: 'clock', set: { hour: 5, minute: 20 } },
     { id: 'a-jar', label: 'Jar colour', tier: 'subtle', kind: 'set', target: 'jar2', set: { fill: '#43a047' } },
+    { id: 'a-spider', label: 'Spider gone', tier: 'subtle', kind: 'set', target: 'web', set: { spider: false } },
+    { id: 'a-pinkbear', label: 'Small bear moved', tier: 'fair', kind: 'move', target: 'teddyS', dx: -40 },
+    { id: 'a-web', label: 'Web rings', tier: 'subtle', kind: 'set', target: 'web', set: { rings: 2 } },
   ],
 };

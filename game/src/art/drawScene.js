@@ -38,7 +38,7 @@ export function glowPoints(items) {
   for (const it of items) {
     if (it.hidden || !it.glow) continue;
     const s = it.s ?? 1;
-    out.push({ x: (it.x ?? 400) + (it.glow.dx ?? 0) * s * (it.flip ? -1 : 1), y: (it.y ?? 0) + it.glow.dy * s, r: (it.glow.r ?? 40) * s, colour: it.glow.colour ?? '#ffcf6b' });
+    out.push({ id: it.id, x: (it.x ?? 400) + (it.glow.dx ?? 0) * s * (it.flip ? -1 : 1), y: (it.y ?? 0) + it.glow.dy * s, r: (it.glow.r ?? 40) * s, colour: it.glow.colour ?? '#ffcf6b' });
   }
   return out;
 }

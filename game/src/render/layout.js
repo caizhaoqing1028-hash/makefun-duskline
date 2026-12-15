@@ -1,6 +1,8 @@
 // Where things sit on the 1280 × 720 screen: a top bar, the two pictures side by side as large as
 // they fit (4:3 each), and the dusk bar beneath. Converts between screen and scene pixels.
-import { SCENE_H, SCENE_W } from '../core/sceneSize.js';
+// The pictures are 800 × 600 scene pixels (core/sceneSize.js).
+const SCENE_W = 800;
+const SCENE_H = 600;
 
 export const VIEW_W = 1280;
 export const VIEW_H = 720;

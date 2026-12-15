@@ -40,5 +40,9 @@ export function prepareScene(index, seed) {
   const right = renderSceneCanvas(rightItems, makeCanvas);
   // The hunt's own random source (where lantern circles fall), fresh for each hunt on this run's seed.
   const huntRng = () => createRandom(((seed >>> 0) ^ 0x5a17) >>> 0);
-  return { index, level, scene, left, right, diffs, glowLeft: glowPoints(scene.items), glowRight: glowPoints(rightItems), seed, huntRng };
+  // Lamps glow at dusk only where the same lamp stands in both pictures, so a lamp that is itself a
+  // difference never lights up on one side and gives itself away.
+  const rightGlow = glowPoints(rightItems);
+  const glow = glowPoints(scene.items).filter((g) => rightGlow.some((h) => h.id === g.id && h.x === g.x && h.y === g.y && h.r === g.r));
+  return { index, level, scene, left, right, diffs, glowLeft: glow, glowRight: glow, seed, huntRng };
 }
