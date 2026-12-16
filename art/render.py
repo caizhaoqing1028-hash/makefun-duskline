@@ -1,6 +1,6 @@
 # DUSKLINE 3D scene: Lantern Harbour as a lit diorama, rendered by Blender from primitives (no
 # downloaded assets). Renders the original picture and one picture per pool difference into
-# game/assets/harbour3d/. Run: blender -b -P art/render.py -- <repo>/game/assets/harbour3d [only-id]
+# game/assets/<scene>3d/ as JPEG. Run: DUSK_SCENE=<scene> blender -b -P art/render.py -- <repo>/game/assets/<scene>3d [only-id]
 import bpy, math, os, sys, copy
 
 OUT = sys.argv[sys.argv.index('--') + 1]
@@ -671,17 +671,244 @@ def build_cove(p):
     light_and_camera((-0.4, 0.9, 1.6), (3.0, -16.0, 11.0), 14.6)
 
 
+# ---- Hilltop Station: a brick platform under a green canopy with arches onto green hills, a red
+# carriage, a signal, luggage, posters, a clock, lamps, a bench, pigeons and a plant. DUSK_SCENE=station.
+STATION = {
+    'poster1': '#ef5350', 'poster2': True, 'signal': 'green', 'sign': '#fffbe6', 'lamps': ['#2e7d6b', '#2e7d6b'],
+    'case1': (-2.4, -0.4), 'strap': True, 'sticker': '#ff7043', 'pigeons': [True, True], 'flower': True,
+    'bin': '#43a047', 'mailbox': '#e53935', 'cat': False, 'clock': 4, 'tree': True, 'carriage': '#c62828',
+    'balloon': True, 'kite': True, 'bench': (-4.6, -0.2),
+}
+STATION_POOL = {
+    's3-poster': lambda p: p.__setitem__('poster2', False),
+    's3-cat': lambda p: p.__setitem__('cat', True),
+    's3-balloon': lambda p: p.__setitem__('balloon', False),
+    's3-signal': lambda p: p.__setitem__('signal', 'red'),
+    's3-poster1': lambda p: p.__setitem__('poster1', '#43a047'),
+    's3-lamp': lambda p: p['lamps'].__setitem__(1, '#c62828'),
+    's3-case': lambda p: p.__setitem__('case1', (-1.8, -0.4)),
+    's3-pigeon': lambda p: p['pigeons'].__setitem__(1, False),
+    's3-bin': lambda p: p.__setitem__('bin', '#e53935'),
+    's3-mailbox': lambda p: p.__setitem__('mailbox', '#1e88e5'),
+    's3-kite': lambda p: p.__setitem__('kite', False),
+    's3-clock': lambda p: p.__setitem__('clock', 9),
+    's3-strap': lambda p: p.__setitem__('strap', False),
+    's3-sticker': lambda p: p.__setitem__('sticker', '#7e57c2'),
+    's3-flower': lambda p: p.__setitem__('flower', False),
+    's3-tree': lambda p: p.__setitem__('tree', False),
+    's3-bench': lambda p: p.__setitem__('bench', (-4.0, -0.2)),
+    's3-sign': lambda p: p.__setitem__('sign', '#ffcc80'),
+}
+
+def build_station(p):
+    setup('#9fd8ff')
+    box((0, 6, -0.2), (40, 20, 0.4), '#86c97a', bevel=0)
+    for (hx, hy, r) in [(-5, 9, 3.0), (2, 10, 3.6), (7, 8, 2.6)]:
+        ball((hx, hy, -0.6), r, '#74b866', scale=(1.6, 1.0, 0.8))
+    if p['tree']:
+        cyl((5.2, 6.0, 1.0), 0.12, 1.6, '#7a4a2e', verts=10)
+        ball((5.2, 6.0, 2.2), 0.8, '#3fae55')
+    if p['balloon']:
+        ball((-1.8, 6.0, 4.0), 0.45, '#ef5350')
+        box((-1.8, 6.0, 3.4), (0.18, 0.18, 0.16), '#a1703f', bevel=0.02)
+    if p['kite']:
+        k = mesh([(-5.0, 5.0, 4.4), (-4.7, 5.0, 3.9), (-5.0, 5.0, 3.4), (-5.3, 5.0, 3.9)], [(0, 1, 2, 3)], '#fdd835')
+        k.modifiers.new('s', 'SOLIDIFY').thickness = 0.03
+    # Platform, edge, tracks.
+    box((0, 0.6, 0.3), (16, 4.4, 0.6), '#cfc6b8', bevel=0.04)
+    box((0, -1.55, 0.62), (16, 0.2, 0.04), '#ffd54f', bevel=0)
+    box((0, -3.4, 0.02), (16, 3.2, 0.04), '#5d5048', bevel=0)
+    for k in range(18):
+        box((-7.6 + k * 0.9, -3.4, 0.07), (0.35, 2.6, 0.08), '#7a5a40', bevel=0.01)
+    for ry in (-2.7, -4.1):
+        box((0, ry, 0.16), (16, 0.12, 0.1), '#b0bec5', bevel=0)
+    # Back wall with arches (pillars and lintel) and canopy.
+    for k in range(5):
+        box((-6.0 + k * 3.0, 2.5, 2.2), (0.8, 0.5, 3.4), '#d98b5f', bevel=0.03)
+    box((0, 2.5, 4.2), (16, 0.5, 0.8), '#d98b5f', bevel=0.03)
+    box((0, 1.2, 4.75), (16, 3.0, 0.2), '#2e7d6b', bevel=0.03)
+    for k in range(4):
+        x = -4.5 + k * 3.0
+        box((x, 2.55, 1.2), (2.2, 0.3, 1.2), '#d98b5f', bevel=0.02)
+    # Posters on the pillars, clock and sign on the lintel.
+    box((-3.0, 2.2, 2.4), (0.6, 0.06, 0.85), '#fff3e0', bevel=0.01)
+    ball((-3.0, 2.15, 2.55), 0.18, p['poster1'], scale=(1, 0.3, 1))
+    if p['poster2']:
+        box((3.0, 2.2, 2.4), (0.6, 0.06, 0.85), '#fffde7', bevel=0.01)
+        ball((3.0, 2.15, 2.55), 0.18, '#29b6f6', scale=(1, 0.3, 1))
+    cyl((0, 2.2, 4.2), 0.36, 0.08, '#fffaf0', rot=(math.pi / 2, 0, 0))
+    a = (p['clock'] / 12) * 2 * math.pi
+    box((math.sin(a) * 0.12, 2.12, 4.2 + math.cos(a) * 0.12), (0.05, 0.03, 0.26), '#2c2342', bevel=0)
+    box((0, 2.12, 4.32), (0.04, 0.03, 0.22), '#2c2342', bevel=0)
+    box((-3.0, 2.2, 4.2), (1.6, 0.06, 0.45), p['sign'], bevel=0.02)
+    for i, c in enumerate(p['lamps']):
+        lx = [-4.5, 4.5][i]
+        cyl((lx, 0.8, 4.2), 0.012, 1.0, '#2c2342', verts=6)
+        cone((lx, 0.8, 3.65), 0.32, 0.08, 0.25, c)
+        ball((lx, 0.8, 3.5), 0.12, '#fff3b0', emit=2.0)
+    # Platform things.
+    bx, by = p['bench']
+    box((bx, by + 1.2, 0.9), (1.3, 0.4, 0.1), '#8d6e63', bevel=0.02)
+    box((bx, by + 1.4, 1.15), (1.3, 0.06, 0.4), '#8d6e63', bevel=0.02)
+    if p['cat']:
+        ball((bx + 0.3, by + 1.15, 1.15), 0.2, '#ffb74d', scale=(1, 0.9, 1))
+        ball((bx + 0.3, by + 1.1, 1.45), 0.14, '#ffb74d')
+    cyl((-6.6, 1.0, 1.0), 0.28, 0.8, '#78909c')
+    cyl((-6.6, 1.0, 1.45), 0.3, 0.08, p['bin'])
+    cx, cy = p['case1']
+    box((cx, cy + 1.0, 0.95), (0.8, 0.3, 0.6), '#8e24aa', bevel=0.05)
+    if p['strap']:
+        box((cx, cy + 1.0, 0.95), (0.82, 0.32, 0.08), '#ffca28', bevel=0)
+    box((-0.9, 0.6, 0.88), (0.6, 0.25, 0.48), '#00897b', bevel=0.04)
+    ball((-0.75, 0.47, 0.9), 0.09, p['sticker'], scale=(1, 0.3, 1))
+    for i, on in enumerate(p['pigeons']):
+        if on:
+            px = [0.6, 2.0][i]
+            ball((px, 0.2, 0.75), 0.16, '#9fa8da', scale=(1.3, 0.9, 0.9))
+            ball((px + 0.16, 0.2, 0.92), 0.09, '#7986cb')
+    cone((3.6, 1.2, 0.85), 0.26, 0.32, 0.5, '#d0703c')
+    ball((3.6, 1.2, 1.3), 0.32, '#43a047')
+    if p['flower']:
+        ball((3.6, 1.1, 1.62), 0.13, '#e53935')
+    cyl((5.2, 0.8, 1.0), 0.04, 0.8, '#6d4c41', verts=8)
+    box((5.2, 0.8, 1.55), (0.36, 0.4, 0.3), p['mailbox'], bevel=0.04)
+    cyl((7.0, -1.0, 1.7), 0.06, 2.6, '#455a64', verts=10)
+    box((7.0, -1.0, 3.1), (0.36, 0.3, 0.7), '#263238', bevel=0.05)
+    ball((7.0, -1.16, 3.25), 0.1, '#ff3d3d' if p['signal'] == 'red' else '#5d1a1a', emit=1.5 if p['signal'] == 'red' else 0)
+    ball((7.0, -1.16, 2.95), 0.1, '#3dff7a' if p['signal'] == 'green' else '#1a4d2a', emit=1.5 if p['signal'] == 'green' else 0)
+    # Carriage on the track.
+    box((1.0, -3.4, 1.0), (7.0, 1.4, 1.5), p['carriage'], bevel=0.12)
+    box((1.0, -4.12, 0.8), (7.02, 0.04, 0.12), '#ffd54f', bevel=0)
+    for k in range(6):
+        box((-1.9 + k * 1.15, -4.12, 1.35), (0.8, 0.04, 0.5), '#e3f6ff', bevel=0.02, rough=0.1)
+    for wx in (-1.6, -0.9, 2.9, 3.6):
+        cyl((wx, -4.1, 0.25), 0.25, 0.1, '#37474f', rot=(math.pi / 2, 0, 0))
+    light_and_camera((0.0, -0.2, 1.8), (3.0, -16.0, 10.0), 14.6)
+
+
+# ---- Glasshouse Garden: white-framed glass walls, a potting bench of plants and cacti, hanging
+# baskets, a citrus tree, butterflies, a watering can, a wheelbarrow and a birdhouse. DUSK_SCENE=glasshouse.
+GLASS = {
+    'can': '#26a69a', 'barrowTurn': 0.0, 'basket2': '#ab47bc', 'fly1': '#ff9800', 'pot3': '#5c6bc0',
+    'oranges': 6, 'cat': (5.6, -2.4), 'flowers': 7, 'extraCactus': False, 'fly3': True, 'blooms': 5,
+    'leaves': 7, 'cactusFlower': True, 'jar': 0.7, 'bird': True, 'shelfJar': True, 'clock': 2,
+}
+GLASS_POOL = {
+    'g3-can': lambda p: p.__setitem__('can', '#fdd835'),
+    'g3-barrow': lambda p: p.__setitem__('barrowTurn', math.pi),
+    'g3-basket': lambda p: p.__setitem__('basket2', '#e53935'),
+    'g3-fly': lambda p: p.__setitem__('fly1', '#ec407a'),
+    'g3-pot': lambda p: p.__setitem__('pot3', '#d0703c'),
+    'g3-oranges': lambda p: p.__setitem__('oranges', 3),
+    'g3-cat': lambda p: p.__setitem__('cat', (4.8, -2.4)),
+    'g3-flowers': lambda p: p.__setitem__('flowers', 5),
+    'g3-cactus': lambda p: p.__setitem__('extraCactus', True),
+    'g3-fly3': lambda p: p.__setitem__('fly3', False),
+    'g3-blooms': lambda p: p.__setitem__('blooms', 3),
+    'g3-leaves': lambda p: p.__setitem__('leaves', 4),
+    'g3-cflower': lambda p: p.__setitem__('cactusFlower', False),
+    'g3-jar': lambda p: p.__setitem__('jar', 0.3),
+    'g3-bird': lambda p: p.__setitem__('bird', False),
+    'g3-shelfjar': lambda p: p.__setitem__('shelfJar', False),
+    'g3-clock': lambda p: p.__setitem__('clock', 7),
+}
+
+def build_glasshouse(p):
+    setup('#e6f7ff')
+    box((0, -1, -0.1), (30, 20, 0.2), '#c98b62', bevel=0)
+    for k in range(20):
+        box((-9.5 + k, -1, 0.005), (0.04, 20, 0.01), '#a86f4c', bevel=0)
+    box((0, 3.2, 3.5), (18, 0.1, 7.0), '#d6f2ff', bevel=0, rough=0.05)
+    for k in range(10):
+        box((-8.1 + k * 1.8, 3.1, 3.5), (0.12, 0.12, 7.0), '#ffffff', bevel=0.02)
+    for z in (1.6, 3.4, 5.2):
+        box((0, 3.1, z), (18, 0.12, 0.12), '#ffffff', bevel=0.02)
+    # Bench with pots.
+    box((0, 1.2, 1.4), (6.4, 1.2, 0.18), '#8d6e63', bevel=0.03)
+    for lx in (-2.9, 2.9):
+        box((lx, 1.2, 0.7), (0.18, 1.0, 1.4), '#6d4c41', bevel=0.02)
+    def pot(x, y, z, c, leaves=5, flower=None):
+        cone((x, y, z + 0.22), 0.2, 0.26, 0.44, c)
+        for k in range(leaves):
+            a = (k / leaves) * 2 * math.pi
+            ball((x + math.cos(a) * 0.16, y + math.sin(a) * 0.1, z + 0.62), 0.12, '#43a047', scale=(0.8, 0.8, 1.6))
+        if flower:
+            ball((x, y, z + 0.92), 0.12, flower)
+    pot(-2.2, 1.2, 1.5, '#d0703c', 5, '#ec407a')
+    pot(-1.2, 1.2, 1.5, '#d0703c', p['leaves'])
+    cyl((-0.2, 1.2, 1.95), 0.18, 0.7, '#66bb6a')
+    if p['cactusFlower']:
+        ball((-0.2, 1.2, 2.36), 0.1, '#ff4081')
+    pot(0.8, 1.2, 1.5, p['pot3'], 4, '#ffeb3b')
+    cyl((1.7, 1.2, 1.75), 0.18, 0.5 * p['jar'] + 0.05, '#66bb6a')
+    cyl((1.7, 1.2, 1.75), 0.2, 0.5, '#dff3ff')
+    if p['extraCactus']:
+        cyl((2.5, 1.2, 1.85), 0.14, 0.5, '#81c784')
+    # Shelf.
+    box((-3.8, 2.8, 3.0), (3.0, 0.5, 0.1), '#8d6e63', bevel=0.02)
+    pot(-4.6, 2.8, 3.05, '#ab47bc', 4, '#ff7043')
+    if p['shelfJar']:
+        cyl((-3.6, 2.8, 3.3), 0.16, 0.42, '#ffca28')
+    cyl((3.4, 3.0, 4.2), 0.4, 0.08, '#fffaf0', rot=(math.pi / 2, 0, 0))
+    a = (p['clock'] / 12) * 2 * math.pi
+    box((3.4 + math.sin(a) * 0.12, 2.92, 4.2 + math.cos(a) * 0.12), (0.05, 0.03, 0.26), '#2c2342', bevel=0)
+    box((3.4, 2.92, 4.32), (0.04, 0.03, 0.22), '#2c2342', bevel=0)
+    # Hanging baskets.
+    for i, (hx, c) in enumerate(((-4.0, '#ec407a'), (0.0, p['basket2']), (4.0, '#ffa726'))):
+        cyl((hx, 1.8, 5.6), 0.012, 1.2, '#2c2342', verts=6)
+        ball((hx, 1.8, 4.9), 0.42, '#a1703f', scale=(1, 1, 0.55))
+        n = p['blooms'] if i == 2 else 5
+        for k in range(n):
+            a = (k / n) * 2 * math.pi
+            ball((hx + math.cos(a) * 0.32, 1.8 + math.sin(a) * 0.2, 5.12), 0.1, c)
+    # Citrus tree.
+    cyl((5.6, 1.6, 1.0), 0.14, 2.0, '#7a4a2e', verts=10)
+    ball((5.6, 1.6, 2.6), 1.1, '#3fae55')
+    for k in range(p['oranges']):
+        a = (k / 6) * 2 * math.pi
+        ball((5.6 + math.cos(a) * 0.8, 1.6 - 0.75 + math.sin(a) * 0.1, 2.6 + math.sin(a) * 0.6), 0.13, '#ff9800')
+    # Butterflies.
+    for (fx, fz, c, on) in ((-2.6, 3.8, p['fly1'], True), (1.8, 3.6, '#42a5f5', True), (-0.8, 5.9, '#fdd835', p['fly3'])):
+        if on:
+            for sx in (-0.12, 0.12):
+                ball((fx + sx, 1.0, fz), 0.12, c, scale=(1, 0.3, 1.3))
+    # Floor things.
+    box((-4.8, -1.4, 0.3), (0.7, 0.5, 0.6), p['can'], bevel=0.08)
+    cyl((-4.3, -1.4, 0.55), 0.06, 0.7, p['can'], verts=8, rot=(0, 0.9, 0))
+    t = p['barrowTurn']
+    ct, st_ = math.cos(t), math.sin(t)
+    bx, by = 2.6, -1.6
+    box((bx, by, 0.55), (1.2, 0.7, 0.4), '#e53935', bevel=0.06, rot=t)
+    cyl((bx + 0.75 * ct, by + 0.75 * st_, 0.25), 0.25, 0.1, '#455a64', rot=(math.pi / 2, 0, t))
+    for k in range(4):
+        ball((bx - 0.3 + k * 0.2, by, 0.82), 0.13, '#8d6e63')
+    box((bx - 0.9 * ct, by - 0.9 * st_, 0.45), (0.8, 0.08, 0.08), '#455a64', bevel=0, rot=t)
+    cyl((6.6, -1.0, 0.6), 0.05, 1.2, '#6d4c41', verts=8)
+    box((6.6, -1.0, 1.45), (0.5, 0.5, 0.5), '#64b5f6', bevel=0.03)
+    cone((6.6, -1.0, 1.9), 0.42, 0.02, 0.4, '#ef5350', verts=4)
+    if p['bird']:
+        ball((6.9, -1.0, 2.2), 0.11, '#e53935')
+    cx, cy = p['cat']
+    ball((cx, cy, 0.3), 0.28, '#90a4ae')
+    ball((cx, cy - 0.05, 0.7), 0.18, '#90a4ae')
+    for k in range(p['flowers']):
+        ball((-3.6 + k * 0.35, -2.8, 0.25), 0.12, ['#ec407a', '#ffffff', '#ab47bc'][k % 3])
+        cyl((-3.6 + k * 0.35, -2.8, 0.1), 0.02, 0.2, '#3e8e41', verts=6)
+    light_and_camera((0.0, 0.5, 2.2), (3.0, -16.0, 9.0), 14.2)
+
+
 def render(name, p):
     BUILD(p)
     sc = bpy.context.scene
-    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.color_mode = 'RGB'
-    sc.render.filepath = os.path.join(OUT, name + '.png')
+    sc.render.image_settings.quality = 92
+    sc.render.filepath = os.path.join(OUT, name + '.jpg')
     bpy.ops.render.render(write_still=True)
     print('RENDERED', name)
 
 SCENE = os.environ.get('DUSK_SCENE', 'harbour')
-BUILD, START, CHANGES = {'market': (build_market, MARKET, MARKET_POOL), 'attic': (build_attic, ATTIC, ATTIC_POOL), 'cove': (build_cove, COVE, COVE_POOL)}.get(SCENE, (build, BASE, POOL))
+BUILD, START, CHANGES = {'market': (build_market, MARKET, MARKET_POOL), 'attic': (build_attic, ATTIC, ATTIC_POOL), 'cove': (build_cove, COVE, COVE_POOL), 'station': (build_station, STATION, STATION_POOL), 'glasshouse': (build_glasshouse, GLASS, GLASS_POOL)}.get(SCENE, (build, BASE, POOL))
 if ONLY in (None, 'base'):
     render('base', copy.deepcopy(START))
 for k, change in CHANGES.items():

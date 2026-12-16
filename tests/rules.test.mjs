@@ -139,7 +139,7 @@ test('the sets raise the difficulty one by one', () => {
 test('every scene pool names real items and valid kinds, with unique ids', () => {
   for (const s of SCENES) {
     if (s.images) {
-      for (const name of ['base', ...s.pool.map((d) => d.id)]) assert.ok(existsSync(new URL(`../game/${s.images.dir}${name}.png`, import.meta.url)), `${s.id} has ${name}.png`);
+      for (const name of ['base', ...s.pool.map((d) => d.id)]) assert.ok(existsSync(new URL(`../game/${s.images.dir}${name}.jpg`, import.meta.url)), `${s.id} has ${name}.jpg`);
       const level = LEVELS.find((l) => l.scene === s.id);
       assert.ok(s.pool.length >= level.diffs + 4, `${s.id} pool is larger than its set`);
       assert.equal(new Set(s.pool.map((d) => d.id)).size, s.pool.length);

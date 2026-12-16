@@ -20,7 +20,7 @@ export async function loadRenderedScenes(scenes) {
   for (const s of scenes) {
     if (!s.images) continue;
     for (const name of ['base', ...s.pool.map((d) => d.id)]) {
-      const path = `${s.images.dir}${name}.png`;
+      const path = `${s.images.dir}${name}.jpg`;
       if (!images.has(path)) jobs.push(load(path).then((img) => images.set(path, img)));
     }
   }
@@ -29,7 +29,7 @@ export async function loadRenderedScenes(scenes) {
 
 /** A canvas holding one rendered picture of a scene: 'base' or a difference's id. */
 export function renderedCanvas(scene, name, makeCanvas) {
-  const img = images.get(`${scene.images.dir}${name}.png`);
+  const img = images.get(`${scene.images.dir}${name}.jpg`);
   if (!img) throw new Error(`picture ${name} of ${scene.id} is not loaded`);
   const c = makeCanvas(SCENE_W, SCENE_H);
   c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, SCENE_W, SCENE_H);
