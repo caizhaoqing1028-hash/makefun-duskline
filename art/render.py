@@ -417,6 +417,142 @@ def build_market(p):
     light_and_camera((0.0, 0.4, 1.6), (3.5, -16.0, 12.0), 13.4)
 
 
+# ---- Toymaker's Attic: a plank room under the roof with a round window, shelves of books, jars
+# and toys, hanging lamps, a rug with a rocking horse, a chest, a teddy, a toy train, blocks, a
+# drum and a ball. Rendered when DUSK_SCENE=attic.
+ATTIC = {
+    'saddle': '#1e88e5', 'chestOpen': False, 'lamps': [True, True], 'bow': '#e53935', 'sticks': True,
+    'wagons': 3, 'moon': False, 'top': True, 'ball': (3.4, -1.6), 'block2': '#42a5f5', 'antenna': True,
+    'eyes': '#4fc3f7', 'book3': '#fdd835', 'kite': '#ab47bc', 'sun': True, 'clock': 8, 'jar': '#7e57c2',
+    'horseTurn': 0.0, 'teddy': (0.2, -0.9), 'smallBear': True,
+}
+ATTIC_POOL = {
+    'a3-saddle': lambda p: p.__setitem__('saddle', '#e53935'),
+    'a3-chest': lambda p: p.__setitem__('chestOpen', True),
+    'a3-lamp': lambda p: p['lamps'].__setitem__(0, False),
+    'a3-bow': lambda p: p.__setitem__('bow', '#1e88e5'),
+    'a3-sticks': lambda p: p.__setitem__('sticks', False),
+    'a3-wagon': lambda p: p.__setitem__('wagons', 2),
+    'a3-moon': lambda p: p.__setitem__('moon', True),
+    'a3-top': lambda p: p.__setitem__('top', False),
+    'a3-ball': lambda p: p.__setitem__('ball', (2.7, -1.6)),
+    'a3-block': lambda p: p.__setitem__('block2', '#ab47bc'),
+    'a3-antenna': lambda p: p.__setitem__('antenna', False),
+    'a3-eyes': lambda p: p.__setitem__('eyes', '#ef5350'),
+    'a3-book': lambda p: p.__setitem__('book3', '#43a047'),
+    'a3-kite': lambda p: p.__setitem__('kite', '#ff7043'),
+    'a3-sun': lambda p: p.__setitem__('sun', False),
+    'a3-clock': lambda p: p.__setitem__('clock', 3),
+    'a3-jar': lambda p: p.__setitem__('jar', '#43a047'),
+    'a3-horse': lambda p: p.__setitem__('horseTurn', math.pi),
+    'a3-teddy': lambda p: p.__setitem__('teddy', (0.8, -0.9)),
+    'a3-bear': lambda p: p.__setitem__('smallBear', False),
+}
+
+def build_attic(p):
+    setup('#f3d9b8')
+    box((0, -3, -0.1), (30, 20, 0.2), '#b07a52', bevel=0)
+    for i in range(24):
+        box((-11.5 + i, -3, 0.005), (0.04, 20, 0.01), '#8a5a3b', bevel=0)
+    box((0, 3.0, 5.0), (30, 0.3, 10.0), '#eab98a', bevel=0)
+    for i in range(20):
+        box((-11.4 + i * 1.2, 2.84, 5.0), (0.04, 0.04, 10.0), '#c9956a', bevel=0)
+    # Round window.
+    cyl((0, 2.82, 3.6), 1.05, 0.12, '#7b4a2d', rot=(math.pi / 2, 0, 0))
+    cyl((0, 2.75, 3.6), 0.9, 0.08, '#8fd3ff', emit=0.6, rot=(math.pi / 2, 0, 0))
+    box((0, 2.7, 3.6), (1.8, 0.05, 0.08), '#7b4a2d', bevel=0)
+    box((0, 2.7, 3.6), (0.08, 0.05, 1.8), '#7b4a2d', bevel=0)
+    if p['moon']:
+        ball((0.4, 2.66, 4.0), 0.16, '#fffde7', emit=0.8)
+    # Shelves.
+    for sx in (-3.8, 3.8):
+        box((sx, 2.6, 3.1), (3.2, 0.6, 0.12), '#8d5a3b', bevel=0.02)
+        box((sx, 2.6, 1.9), (3.2, 0.6, 0.12), '#8d5a3b', bevel=0.02)
+    books = ['#e53935', '#1e88e5', p['book3'], '#43a047', '#8e24aa']
+    for k, c in enumerate(books):
+        box((-4.9 + k * 0.26, 2.55, 3.5), (0.22, 0.4, 0.7 - (k % 2) * 0.12), c, bevel=0.01)
+    cyl((-3.3, 2.55, 3.4), 0.18, 0.5, '#ef6c00')
+    cyl((-2.85, 2.55, 3.4), 0.18, 0.5, p['jar'])
+    for k, c in enumerate(['#00897b', '#ff7043', '#5c6bc0', '#fdd835', '#e53935']):
+        box((-4.8 + k * 0.26, 2.55, 2.3), (0.22, 0.4, 0.66), c, bevel=0.01)
+    if p['smallBear']:
+        ball((-3.0, 2.5, 2.2), 0.2, '#f48fb1')
+        ball((-3.0, 2.45, 2.5), 0.15, '#f48fb1')
+    # Toys on the right shelves.
+    box((2.8, 2.55, 3.4), (0.4, 0.4, 0.4), '#ef5350', bevel=0.03)
+    box((2.85, 2.55, 3.8), (0.4, 0.4, 0.4), p['block2'], bevel=0.03)
+    box((3.8, 2.5, 3.55), (0.5, 0.4, 0.6), '#90a4ae', bevel=0.04)
+    box((3.8, 2.5, 4.05), (0.4, 0.36, 0.36), '#90a4ae', bevel=0.04)
+    for ex in (-0.09, 0.09):
+        ball((3.8 + ex, 2.3, 4.08), 0.05, p['eyes'], emit=0.8)
+    if p['antenna']:
+        cyl((3.8, 2.5, 4.38), 0.02, 0.3, '#455a64', verts=6)
+        ball((3.8, 2.5, 4.55), 0.06, '#ffeb3b', emit=0.6)
+    if p['top']:
+        cone((4.8, 2.5, 3.45), 0.02, 0.32, 0.5, '#26a69a')
+    if p['sun']:
+        ball((4.25, 2.55, 2.45), 0.11, '#ffd54f')
+    box((3.8, 2.6, 2.3), (1.4, 0.08, 0.6), '#c79a4a', bevel=0.02)
+    box((3.8, 2.55, 2.3), (1.2, 0.05, 0.45), '#9ad4ff', bevel=0)
+    # Hanging lamps, kite, clock.
+    for i, on in enumerate(p['lamps']):
+        if on:
+            lx = [-2.0, 2.0][i]
+            cyl((lx, 1.6, 5.3), 0.012, 1.4, '#2c2342', verts=6)
+            cone((lx, 1.6, 4.55), 0.38, 0.08, 0.3, '#ab47bc')
+            ball((lx, 1.6, 4.38), 0.14, '#fff3b0', emit=2.2)
+    k = mesh([(5.6, 2.7, 5.6), (6.0, 2.7, 4.9), (5.6, 2.7, 4.2), (5.2, 2.7, 4.9)], [(0, 1, 2, 3)], p['kite'])
+    k.modifiers.new('s', 'SOLIDIFY').thickness = 0.03
+    cyl((-5.0, 2.78, 4.7), 0.45, 0.08, '#fffaf0', rot=(math.pi / 2, 0, 0))
+    cyl((-5.0, 2.82, 4.7), 0.52, 0.06, '#6d4c41', rot=(math.pi / 2, 0, 0))
+    a = (p['clock'] / 12) * 2 * math.pi
+    box((-5.0 + math.sin(a) * 0.14, 2.7, 4.7 + math.cos(a) * 0.14), (0.06, 0.03, 0.3), '#2c2342', bevel=0, rot=0)
+    box((-5.0, 2.7, 4.82), (0.05, 0.03, 0.26), '#2c2342', bevel=0)
+    # Rug and toys on the floor.
+    cyl((0, -0.6, 0.03), 3.0, 0.04, '#5c6bc0', verts=48)
+    cyl((0, -0.6, 0.05), 2.5, 0.04, '#ffca28', verts=48)
+    cyl((0, -0.6, 0.07), 2.3, 0.04, '#5c6bc0', verts=48)
+    hx, hy, t = -2.6, -0.6, p['horseTurn']
+    ct, st_ = math.cos(t), math.sin(t)
+    def at(dx, dy):
+        return (hx + dx * ct - dy * st_, hy + dx * st_ + dy * ct)
+    box((*at(0, 0), 0.12), (1.6, 0.5, 0.1), '#c62828', bevel=0.04, rot=t)
+    for dx in (-0.45, 0.45):
+        box((*at(dx, 0), 0.5), (0.12, 0.12, 0.7), '#fafafa', bevel=0.03, rot=t)
+    ball((*at(0, 0), 0.95), 0.45, '#fafafa', scale=(1.5, 0.75, 0.75))
+    ball((*at(0.7, 0), 1.35), 0.25, '#fafafa', scale=(1.2, 0.8, 1.0))
+    box((*at(0, 0), 1.25), (0.5, 0.5, 0.08), p['saddle'], bevel=0.02, rot=t)
+    box((2.6, -0.2, 0.45), (1.6, 0.9, 0.9), '#8d5a35', bevel=0.05)
+    if p['chestOpen']:
+        lid = box((2.6, 0.3, 1.3), (1.6, 0.12, 0.8), '#6d4127', bevel=0.04)
+        for k2 in range(4):
+            ball((2.1 + k2 * 0.33, -0.2, 0.95), 0.14, '#fdd835', emit=0.3)
+    else:
+        box((2.6, -0.2, 0.98), (1.65, 0.95, 0.18), '#6d4127', bevel=0.05)
+    box((2.6, -0.67, 0.65), (0.25, 0.05, 0.3), '#ffd54f', bevel=0.01)
+    tx, ty = p['teddy']
+    ball((tx, ty, 0.4), 0.38, '#a1663a')
+    ball((tx, ty - 0.05, 0.95), 0.3, '#a1663a')
+    for ex in (-0.22, 0.22):
+        ball((tx + ex, ty, 1.2), 0.1, '#a1663a')
+    ball((tx, ty - 0.3, 0.72), 0.1, p['bow'], scale=(1.6, 0.6, 0.8))
+    for w in range(p['wagons'] + 1):
+        c = ['#e53935', '#1e88e5', '#fdd835', '#43a047'][w]
+        x0 = 1.2 + w * 0.75
+        box((x0, -2.4, 0.3), (0.65, 0.45, 0.4 if w else 0.6), c, bevel=0.04)
+        for wx in (-0.2, 0.2):
+            cyl((x0 + wx, -2.65, 0.12), 0.12, 0.06, '#37474f', rot=(math.pi / 2, 0, 0))
+    for k3, c in enumerate(['#ef5350', '#42a5f5', '#66bb6a']):
+        box((-1.0 + (k3 % 2) * 0.1, -2.2, 0.22 + k3 * 0.42), (0.4, 0.4, 0.4), c, bevel=0.03)
+    cyl((-4.4, -2.0, 0.35), 0.4, 0.6, '#e53935')
+    if p['sticks']:
+        for sx in (-0.15, 0.15):
+            cyl((-4.4 + sx, -2.0, 0.85), 0.025, 0.7, '#8d6e63', verts=6, rot=(0, sx * 3, 0))
+    bx, by = p['ball']
+    ball((bx, by, 0.3), 0.3, '#29b6f6')
+    light_and_camera((0.0, 0.6, 1.9), (2.5, -15.0, 8.0), 12.6)
+
+
 def render(name, p):
     BUILD(p)
     sc = bpy.context.scene
@@ -427,7 +563,7 @@ def render(name, p):
     print('RENDERED', name)
 
 SCENE = os.environ.get('DUSK_SCENE', 'harbour')
-BUILD, START, CHANGES = (build_market, MARKET, MARKET_POOL) if SCENE == 'market' else (build, BASE, POOL)
+BUILD, START, CHANGES = {'market': (build_market, MARKET, MARKET_POOL), 'attic': (build_attic, ATTIC, ATTIC_POOL)}.get(SCENE, (build, BASE, POOL))
 if ONLY in (None, 'base'):
     render('base', copy.deepcopy(START))
 for k, change in CHANGES.items():
