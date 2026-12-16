@@ -11,6 +11,15 @@ import { prepareScene } from '../game/src/hunt/prepareScene.js';
 import { unfairReason, circlesApart, measureChange } from '../game/src/differences/fairButNotObvious.js';
 import { createHunt, tap } from '../game/src/hunt/huntState.js';
 import { LEVELS } from '../game/src/levels/setsThatRaiseTheDifficulty.js';
+import { loadRenderedScenes } from '../game/src/art/renderedScenes.js';
+import { SCENES } from '../game/src/scenes/scenesWorthStudying.js';
+
+// The renders the 3D scene plays on are loaded from game/ as the game loads them.
+document.querySelector('base')?.remove();
+const baseEl = document.createElement('base');
+baseEl.href = '/game/';
+document.head.append(baseEl);
+await loadRenderedScenes(SCENES);
 
 const SEEDS = [1, 2, 3, 42, 99, 2026];
 const results = [];

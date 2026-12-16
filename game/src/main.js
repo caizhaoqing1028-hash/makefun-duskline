@@ -23,6 +23,7 @@ import { createInput } from './input/mouseAndKeys.js';
 import { sound, toggleMute } from './feel/sound.js';
 import { loadProgress, recordResult, saveProgress, unlockedUpTo } from './save/progress.js';
 import { stageShot } from './shots/stagedShots.js';
+import { loadRenderedScenes } from './art/renderedScenes.js';
 
 // Kept reachable for the outline and for console checks (window.duskline).
 const rules = { duskWarning, lanternTarget, drawDusk, drawFoundMarks, unfairReason, pickDifferences, drawRemainingCounter, SCENES };
@@ -165,5 +166,8 @@ const params = new URLSearchParams(window.location.search);
 const seedArg = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedArg) ? seedArg : null;
 const shot = params.get('shot');
-if (shot) runShot(shot, seed ?? 1);
-else runGame(seed);
+// The 3D scene's pictures load first; then the game (or the staged screenshot) starts.
+loadRenderedScenes(SCENES).then(() => {
+  if (shot) runShot(shot, seed ?? 1);
+  else runGame(seed);
+});

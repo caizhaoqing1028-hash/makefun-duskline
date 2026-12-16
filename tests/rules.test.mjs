@@ -1,5 +1,6 @@
 // Rule tests that need no canvas: run with `node --test tests/`.
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { advance, createHunt, differenceAt, remaining, starsFor, tap, useLantern } from '../game/src/hunt/huntState.js';
 import { behindLine, duskFraction, duskLineX, duskWarning, isDark, secondsUntilDark } from '../game/src/pressure/timePressureInTheFrame.js';
@@ -137,6 +138,13 @@ test('the sets raise the difficulty one by one', () => {
 
 test('every scene pool names real items and valid kinds, with unique ids', () => {
   for (const s of SCENES) {
+    if (s.images) {
+      for (const name of ['base', ...s.pool.map((d) => d.id)]) assert.ok(existsSync(new URL(`../game/${s.images.dir}${name}.png`, import.meta.url)), `${s.id} has ${name}.png`);
+      const level = LEVELS.find((l) => l.scene === s.id);
+      assert.ok(s.pool.length >= level.diffs + 4, `${s.id} pool is larger than its set`);
+      assert.equal(new Set(s.pool.map((d) => d.id)).size, s.pool.length);
+      continue;
+    }
     const ids = new Set(s.items.map((it) => it.id));
     assert.equal(ids.size, s.items.length, `${s.id} item ids unique`);
     const poolIds = new Set(s.pool.map((d) => d.id));

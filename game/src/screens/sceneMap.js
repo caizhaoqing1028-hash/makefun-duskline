@@ -6,15 +6,14 @@ import { drawBackdrop } from '../render/playView.js';
 import { drawLogo } from '../hud/topBar.js';
 import { LEVELS } from '../levels/setsThatRaiseTheDifficulty.js';
 import { sceneById } from '../scenes/scenesWorthStudying.js';
-import { renderSceneCanvas } from '../art/drawScene.js';
-import { makeCanvas } from '../hunt/prepareScene.js';
+import { originalPicture } from '../hunt/prepareScene.js';
 
 const thumbs = new Map();
 const CARD_W = 380;
 const CARD_H = 226;
 
 function thumb(id) {
-  if (!thumbs.has(id)) thumbs.set(id, renderSceneCanvas(sceneById(id).items, makeCanvas));
+  if (!thumbs.has(id)) thumbs.set(id, originalPicture(sceneById(id)));
   return thumbs.get(id);
 }
 
