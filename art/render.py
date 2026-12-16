@@ -68,12 +68,31 @@ def mat(color, emit=0.0, rough=0.55):
         return MATS[key]
     m = bpy.data.materials.new(f'm{len(MATS)}')
     m.use_nodes = True
-    b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = hexc(color)
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
     b.inputs['Roughness'].default_value = rough
     if emit:
+        b.inputs['Base Color'].default_value = hexc(color)
         b.inputs['Emission Color'].default_value = hexc(color)
         b.inputs['Emission Strength'].default_value = emit
+    else:
+        # A painted surface is never one flat colour: darken it gently where a noise texture dips.
+        noise = nt.nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value = 7.0
+        noise.inputs['Detail'].default_value = 5.0
+        ramp = nt.nodes.new('ShaderNodeValToRGB')
+        ramp.color_ramp.elements[0].color = (0.72, 0.72, 0.72, 1)
+        ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
+        mix = nt.nodes.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        mix.blend_type = 'MULTIPLY'
+        fac = [i for i in mix.inputs if i.type == 'VALUE'][0]
+        a_in, b_in = [i for i in mix.inputs if i.type == 'RGBA'][:2]
+        fac.default_value = 1.0
+        a_in.default_value = hexc(color)
+        nt.links.new(noise.outputs['Fac'], ramp.inputs['Fac'])
+        nt.links.new(ramp.outputs['Color'], b_in)
+        nt.links.new([o for o in mix.outputs if o.type == 'RGBA'][0], b.inputs['Base Color'])
     MATS[key] = m
     return m
 
@@ -87,8 +106,8 @@ def finish(o, color, emit=0.0, bevel=0.0, rough=0.55):
         f.use_smooth = bevel > 0 or len(o.data.polygons) > 12
     return o
 
-def box(loc, size, color, bevel=0.04, rot=0.0, rough=0.55):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(0, 0, rot))
+def box(loc, size, color, bevel=0.04, rot=0.0, rough=0.55, rx=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(rx, 0, rot))
     o = bpy.context.object
     o.scale = size
     bpy.ops.object.transform_apply(scale=True)
@@ -121,6 +140,13 @@ def roof(x, y, z, w, d, h, color):
     o = mesh(v, [(0, 1, 5, 4), (3, 2, 5, 4), (0, 3, 4), (1, 2, 5)], color)
     sol = o.modifiers.new('s', 'SOLIDIFY')
     sol.thickness = 0.08
+    # Rows of tiles on the front slope, each a little darker strip.
+    ang = math.atan2(h, d / 2)
+    slope = math.hypot(h, d / 2)
+    for k in range(1, 5):
+        t = k / 5
+        box((x, y - d / 2 + (d / 2) * t - 0.02, z + h * t + 0.03), (w + 0.04, slope / 5 * 0.35, 0.05), color, bevel=0.01, rx=ang)
+    box((x, y, z + h + 0.03), (w + 0.1, 0.16, 0.12), color, bevel=0.03)
     return o
 
 def setup(sky='#bcd8ff'):
@@ -168,13 +194,17 @@ def house(x, y, w, h, wall, roof_c, door, chimney=False, windows=(True, True, Tr
     roof(x, y, 0.6 + h, w + 0.25, 1.85, 0.8, roof_c)
     if chimney:
         box((x + 0.45, y + 0.2, 0.6 + h + 0.55), (0.25, 0.25, 0.7), '#8d6e63', bevel=0.02)
-    box((x, y - 0.82, 0.6 + 0.42), (0.42, 0.06, 0.84), door, bevel=0.02)
+    box((x, y - 0.81, 0.6 + 0.46), (0.54, 0.05, 0.94), '#ffffff', bevel=0.01)
+    box((x, y - 0.83, 0.6 + 0.42), (0.42, 0.06, 0.84), door, bevel=0.02)
+    box((x, y - 0.8, 0.66), (w + 0.02, 0.04, 0.12), '#a08a74', bevel=0.01)
     k = 0
     for r in range(rows):
         for wx in (-w * 0.28, w * 0.28):
             if windows[k]:
                 z = 0.6 + h - 0.6 - r * 0.9
-                box((x + wx, y - 0.82, z), (0.34, 0.06, 0.42), '#9fd4ff', bevel=0.01, rough=0.1)
+                box((x + wx, y - 0.81, z), (0.42, 0.05, 0.5), '#ffffff', bevel=0.01)
+                box((x + wx, y - 0.86, z - 0.28), (0.5, 0.14, 0.05), '#ffffff', bevel=0.01)
+                box((x + wx, y - 0.83, z), (0.34, 0.06, 0.42), '#9fd4ff', bevel=0.01, rough=0.1)
                 box((x + wx, y - 0.84, z), (0.06, 0.07, 0.42), '#ffffff', bevel=0)
                 if shutters:
                     for sx in (-0.24, 0.24):
@@ -182,12 +212,42 @@ def house(x, y, w, h, wall, roof_c, door, chimney=False, windows=(True, True, Tr
             k += 1
 
 
+def wavy_sea(color):
+    """A wide sea of gentle waves: a fine grid displaced by a cloud texture, glossy."""
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=130, size=1, location=(2, 2, 0.0))
+    o = bpy.context.object
+    o.scale = (30, 24, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    tex = bpy.data.textures.new('waves', 'CLOUDS')
+    tex.noise_scale = 0.22
+    dsp = o.modifiers.new('d', 'DISPLACE')
+    dsp.texture = tex
+    dsp.strength = 0.2
+    finish(o, color, rough=0.12)
+    for f in o.data.polygons:
+        f.use_smooth = True
+
+
 def build(p):
     setup()
 
-    # Sea and quay.
-    box((2, 2, -0.15), (30, 24, 0.3), '#3aa8cf', bevel=0, rough=0.25)
+    # Sea with gentle waves and quay.
+    wavy_sea('#2f9fca')
     box((-3.4, 2.6, 0.2), (8.4, 6.2, 0.8), '#d9c4a8', bevel=0.06)
+    for k in range(17):
+        box((-7.35 + k * 0.5, -0.5, 0.25), (0.46, 0.14, 0.7), '#b9a184', bevel=0.03)
+    for k in range(4):
+        bx_ = -6.4 + k * 2.2
+        cyl((bx_, -0.25, 0.78), 0.1, 0.32, '#3e3a45', verts=12)
+        cyl((bx_, -0.25, 0.96), 0.13, 0.06, '#3e3a45', verts=12)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.18, minor_radius=0.04, location=(-5.3, -0.15, 0.64))
+    finish(bpy.context.object, '#d7b98a')
+    for (px_, py_, c) in [(-4.0, 0.7, '#e53935'), (-1.6, 0.6, '#3949ab'), (-0.2, 0.9, '#43a047'), (-6.0, 1.9, '#fb8c00')]:
+        cyl((px_, py_, 0.95), 0.14, 0.5, c, verts=14)
+        ball((px_, py_, 1.32), 0.13, '#f1c27d')
+        ball((px_, py_, 1.4), 0.135, '#5d4037', scale=(1, 1, 0.55))
+    for (cx_, cy_, cz_) in [(0.6, 2.6, 0.85), (0.6, 2.6, 1.35), (0.95, 2.1, 0.85)]:
+        box((cx_, cy_, cz_), (0.5, 0.5, 0.5), '#c8a165', bevel=0.03)
     for i in range(9):
         box((-7.2 + i * 0.95, -0.52, 0.62), (0.88, 0.12, 0.06), '#c3a98a', bevel=0.01)
     # Little waves.
@@ -203,12 +263,20 @@ def build(p):
         roof(x, 4.0, 0.6 + h, 1.85, 1.85, 0.8, p['roofs'][i])
         if p['chimneys'][i]:
             box((x + 0.45, 4.2, 0.6 + h + 0.55), (0.25, 0.25, 0.7), '#8d6e63', bevel=0.02)
-        box((x, 3.18, 0.6 + 0.42), (0.42, 0.06, 0.84), p['doors'][i], bevel=0.02)
+        box((x, 3.19, 0.6 + 0.46), (0.54, 0.05, 0.94), '#ffffff', bevel=0.01)
+        box((x, 3.17, 0.6 + 0.42), (0.42, 0.06, 0.84), p['doors'][i], bevel=0.02)
+        box((x, 3.2, 0.66), (1.62, 0.04, 0.12), '#a08a74', bevel=0.01)
         for k, wx in enumerate((-0.45, 0.45)):
             idx = i * 2 + k
             if p['windows'][idx]:
-                box((x + wx, 3.18, 0.6 + h - 0.6), (0.34, 0.06, 0.42), '#9fd4ff', bevel=0.01, rough=0.1)
-                box((x + wx, 3.16, 0.6 + h - 0.6), (0.06, 0.07, 0.42), '#ffffff', bevel=0)
+                box((x + wx, 3.19, 0.6 + h - 0.6), (0.42, 0.05, 0.5), '#ffffff', bevel=0.01)
+                box((x + wx, 3.17, 0.6 + h - 0.6), (0.34, 0.06, 0.42), '#9fd4ff', bevel=0.01, rough=0.1)
+                box((x + wx, 3.15, 0.6 + h - 0.6), (0.05, 0.07, 0.42), '#ffffff', bevel=0)
+                box((x + wx, 3.12, 0.6 + h - 0.88), (0.5, 0.14, 0.05), '#ffffff', bevel=0.01)
+                if i in (0, 3):
+                    box((x + wx, 3.08, 0.6 + h - 0.96), (0.44, 0.14, 0.12), '#8d5a35', bevel=0.02)
+                    for fk in range(3):
+                        ball((x + wx - 0.14 + fk * 0.14, 3.07, 0.6 + h - 0.86), 0.06, ['#ff4081', '#ffeb3b', '#ff4081'][fk])
     # Strings of lanterns between the houses.
     for i, c in enumerate(p['lanterns']):
         x = -6.6 + i * 1.12
@@ -251,7 +319,10 @@ def build(p):
     for i, s in enumerate(p['trees']):
         tx = [-7.4, 0.55][i]
         cyl((tx, 3.6, 1.0), 0.09 * s, 0.9 * s, '#7a4a2e', verts=10)
-        ball((tx, 3.6, 1.0 + 0.75 * s), 0.55 * s, '#3fae55')
+        ball((tx, 3.6, 1.0 + 0.75 * s), 0.5 * s, '#3fae55')
+        ball((tx - 0.3 * s, 3.5, 1.0 + 0.6 * s), 0.34 * s, '#4cbb5f')
+        ball((tx + 0.28 * s, 3.5, 1.0 + 0.62 * s), 0.32 * s, '#35a04b')
+        ball((tx + 0.05 * s, 3.45, 1.0 + 1.05 * s), 0.3 * s, '#5cc86c')
     cyl((-3.6, 0.25, 1.6), 0.03, 2.0, '#cfd8dc', verts=8)
     flag = mesh([(-3.6, 0.25, 2.55), (-2.95, 0.25, 2.4), (-3.6, 0.25, 2.2)], [(0, 1, 2)], p['flag'])
     flag.modifiers.new('s', 'SOLIDIFY').thickness = 0.02
@@ -274,6 +345,8 @@ def build(p):
                     w0 = 0.95 * s * (1 - (z0 - 0.55 * s) / (1.85 * s))
                     st = mesh([(x - 0.04 * s, y - 0.015, z0), (x - 0.04 * s + w0, y - 0.015, z0), (x - 0.04 * s + w0 * 0.85, y - 0.015, z0 + 0.22 * s), (x - 0.04 * s, y - 0.015, z0 + 0.22 * s)], [(0, 1, 2, 3)], stripes)
     boat(2.7, -1.5, 1.0, p['hull1'], '#ffffff', p['stripes1'])
+    box((2.1, -1.5, 0.62), (0.6, 0.5, 0.4), '#fff8e1', bevel=0.05)
+    box((2.1, -1.76, 0.66), (0.36, 0.03, 0.16), '#9fd4ff', bevel=0)
     boat(5.0, 1.0, 0.75, p['hull2'], p['sail2'])
     boat(3.2, 3.4, 0.6, p['hull3'])
     for i, c in enumerate(p['buoys']):
@@ -287,6 +360,11 @@ def build(p):
     for k in range(4):
         cyl((4.7, 5.2, 0.75 + k * 0.6), 0.42 - k * 0.04, 0.6, '#ffffff' if k % 2 == 0 else p['lightStripe'])
     cyl((4.7, 5.2, 3.25), 0.32, 0.4, '#fff3b0', emit=1.5)
+    cyl((4.7, 5.2, 3.03), 0.5, 0.06, '#37474f')
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.48, minor_radius=0.025, location=(4.7, 5.2, 3.2))
+    finish(bpy.context.object, '#37474f')
+    for zz in (1.4, 2.4):
+        box((4.7, 4.8, zz), (0.14, 0.06, 0.22), '#37474f', bevel=0.01)
     cone((4.7, 5.2, 3.65), 0.42, 0.05, 0.45, '#e53935')
     # Gulls.
     for i, on in enumerate(p['gulls']):
