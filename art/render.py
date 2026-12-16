@@ -553,6 +553,124 @@ def build_attic(p):
     light_and_camera((0.0, 0.6, 1.9), (2.5, -15.0, 8.0), 12.6)
 
 
+# ---- Lighthouse Cove: a sandy beach under a green headland with a striped lighthouse, two
+# cottages, a fence, a pier, sailboats, umbrellas, a sandcastle and beach toys. DUSK_SCENE=cove.
+COVE = {
+    'lightStripe': '#e53935', 'roofs': ['#5c6bc0', '#ef6c00'], 'walls': ['#ffe0b2', '#f8bbd0'],
+    'door': '#c62828', 'chimney': True, 'hull': '#e53935', 'sail': '#ffffff', 'stripe': '#1e88e5',
+    'umbrella': '#ef5350', 'towel': '#29b6f6', 'ball': (1.6, -3.2), 'castleFlag': '#e53935',
+    'bucket': '#ffca28', 'crab': True, 'buoy': '#ff7043', 'mailbox': True, 'farBoat': True,
+    'tree': 1.0, 'flowers': '#ff80ab', 'lamp': True, 'starfish': '#ff8a65', 'balloon': '#ab47bc',
+    'extraShell': False, 'kite': '#ef5350',
+}
+COVE_POOL = {
+    'c3-light': lambda p: p.__setitem__('lightStripe', '#1e88e5'),
+    'c3-roof': lambda p: p['roofs'].__setitem__(1, '#43a047'),
+    'c3-door': lambda p: p.__setitem__('door', '#1e88e5'),
+    'c3-chimney': lambda p: p.__setitem__('chimney', False),
+    'c3-hull': lambda p: p.__setitem__('hull', '#43a047'),
+    'c3-stripe': lambda p: p.__setitem__('stripe', '#fdd835'),
+    'c3-umbrella': lambda p: p.__setitem__('umbrella', '#43a047'),
+    'c3-towel': lambda p: p.__setitem__('towel', '#ff7043'),
+    'c3-ball': lambda p: p.__setitem__('ball', (2.4, -3.2)),
+    'c3-flag': lambda p: p.__setitem__('castleFlag', '#1e88e5'),
+    'c3-bucket': lambda p: p.__setitem__('bucket', '#ab47bc'),
+    'c3-crab': lambda p: p.__setitem__('crab', False),
+    'c3-buoy': lambda p: p.__setitem__('buoy', '#43a047'),
+    'c3-mailbox': lambda p: p.__setitem__('mailbox', False),
+    'c3-farboat': lambda p: p.__setitem__('farBoat', False),
+    'c3-tree': lambda p: p.__setitem__('tree', 1.4),
+    'c3-flowers': lambda p: p.__setitem__('flowers', '#fff176'),
+    'c3-lamp': lambda p: p.__setitem__('lamp', False),
+    'c3-star': lambda p: p.__setitem__('starfish', '#7e57c2'),
+    'c3-balloon': lambda p: p.__setitem__('balloon', '#ff9800'),
+    'c3-shell': lambda p: p.__setitem__('extraShell', True),
+}
+
+def build_cove(p):
+    setup('#bfe3ff')
+    box((2, 2, -0.15), (30, 24, 0.3), '#3aa8cf', bevel=0, rough=0.2)
+    box((-1.5, -3.0, 0.1), (16, 4.0, 0.5), '#f2d39a', bevel=0.08)
+    box((-4.0, 2.6, 0.4), (7.0, 5.0, 1.0), '#7ccf6a', bevel=0.12)
+    for i, (x, y) in enumerate([(3.4, 0.6), (5.6, -0.4), (2.2, 2.6), (6.4, 2.4), (4.6, 3.8), (1.6, 0.0)]):
+        box((x, y, 0.02), (0.5, 0.05, 0.02), '#d9f3ff', bevel=0)
+    # Lighthouse.
+    for k in range(5):
+        cyl((-6.2, 3.6, 1.15 + k * 0.5), 0.5 - k * 0.04, 0.5, '#ffffff' if k % 2 == 0 else p['lightStripe'])
+    cyl((-6.2, 3.6, 3.6), 0.34, 0.45, '#fff3b0', emit=1.5)
+    cone((-6.2, 3.6, 4.05), 0.46, 0.05, 0.45, '#e53935')
+    # Cottages, fence, flowers, mailbox, tree, lamp.
+    for i in range(2):
+        x = [-3.6, -1.6][i]
+        box((x, 3.4, 1.6), (1.6, 1.4, 1.4), p['walls'][i], bevel=0.05)
+        roof(x, 3.4, 2.3, 1.85, 1.65, 0.7, p['roofs'][i])
+        for wx in (-0.42, 0.42):
+            box((x + wx, 2.68, 1.75), (0.32, 0.06, 0.36), '#9fd4ff', bevel=0.01, rough=0.1)
+    box((-3.6, 2.68, 1.3), (0.38, 0.06, 0.6), p['door'], bevel=0.02)
+    box((-1.6, 2.68, 1.3), (0.38, 0.06, 0.6), '#6d4c41', bevel=0.02)
+    if p['chimney']:
+        box((-1.2, 3.6, 3.0), (0.22, 0.22, 0.6), '#8d6e63', bevel=0.02)
+    for k in range(9):
+        box((-4.6 + k * 0.42, 1.6, 1.12), (0.08, 0.08, 0.5), '#ffffff', bevel=0.01)
+    box((-2.9, 1.6, 1.25), (3.6, 0.05, 0.06), '#ffffff', bevel=0)
+    for k in range(6):
+        ball((-4.4 + k * 0.5, 1.2, 1.0), 0.12, [p['flowers'], '#fff176', '#ffffff'][k % 3])
+    if p['mailbox']:
+        cyl((-5.4, 1.2, 1.2), 0.04, 0.6, '#6d4c41', verts=8)
+        box((-5.4, 1.2, 1.55), (0.3, 0.4, 0.25), '#1e88e5', bevel=0.04)
+    s_ = p['tree']
+    cyl((-5.4, 3.0, 1.3), 0.1 * s_, 0.8 * s_, '#7a4a2e', verts=10)
+    ball((-5.4, 3.0, 1.3 + 0.7 * s_), 0.5 * s_, '#3fae55')
+    if p['lamp']:
+        cyl((-0.5, 1.2, 1.7), 0.05, 1.6, '#37474f', verts=10)
+        ball((-0.5, 1.2, 2.55), 0.14, '#fff1b0', emit=2.0)
+    # Pier and boats.
+    box((4.4, -0.4, 0.35), (0.9, 3.6, 0.1), '#a1887f', bevel=0.02)
+    for k in range(4):
+        cyl((4.4, -1.8 + k * 0.95, 0.1), 0.07, 0.6, '#6d4c41', verts=8)
+    def boat(x, y, s, hull, sail=None, stripes=None):
+        box((x, y, 0.15 * s), (1.9 * s, 0.75 * s, 0.38 * s), hull, bevel=0.12 * s)
+        box((x, y, 0.36 * s), (1.95 * s, 0.8 * s, 0.06 * s), '#fff8e1', bevel=0.02)
+        if sail:
+            cyl((x - 0.1 * s, y, 1.4 * s), 0.035 * s, 2.2 * s, '#6d4c41', verts=8)
+            sl = mesh([(x - 0.05 * s, y, 0.55 * s), (x + 0.95 * s, y, 0.55 * s), (x - 0.05 * s, y, 2.4 * s)], [(0, 1, 2)], sail)
+            sl.modifiers.new('s', 'SOLIDIFY').thickness = 0.02
+            if stripes:
+                for k in range(2):
+                    z0 = 0.8 * s + k * 0.55 * s
+                    w0 = 0.95 * s * (1 - (z0 - 0.55 * s) / (1.85 * s))
+                    mesh([(x - 0.04 * s, y - 0.015, z0), (x - 0.04 * s + w0, y - 0.015, z0), (x - 0.04 * s + w0 * 0.85, y - 0.015, z0 + 0.22 * s), (x - 0.04 * s, y - 0.015, z0 + 0.22 * s)], [(0, 1, 2, 3)], stripes)
+    boat(4.0, 1.2, 1.0, p['hull'], p['sail'], p['stripe'])
+    if p['farBoat']:
+        boat(5.0, 3.2, 0.55, '#1e88e5', '#fff59d')
+    ball((2.0, 0.6, 0.15), 0.2, p['buoy'])
+    ball((2.0, 0.6, 0.38), 0.07, '#ffffff', emit=0.5)
+    ball((1.6, 3.6, 3.9), 0.4, p['balloon'])
+    box((1.6, 3.6, 3.35), (0.16, 0.16, 0.14), '#a1703f', bevel=0.02)
+    k = mesh([(-2.2, 1.0, 4.4), (-1.9, 1.0, 3.9), (-2.2, 1.0, 3.4), (-2.5, 1.0, 3.9)], [(0, 1, 2, 3)], p['kite'])
+    k.modifiers.new('s', 'SOLIDIFY').thickness = 0.03
+    # Beach: umbrella, towel, castle, bucket, ball, crab, starfish, shells.
+    cyl((-0.4, -2.8, 1.0), 0.04, 1.6, '#795548', verts=8)
+    cone((-0.4, -2.8, 1.85), 0.9, 0.05, 0.4, p['umbrella'])
+    box((1.0, -3.2, 0.38), (0.9, 0.5, 0.03), p['towel'], bevel=0)
+    bx, by = p['ball']
+    ball((bx, by, 0.55), 0.2, '#ffffff')
+    box((-3.4, -2.6, 0.55), (0.8, 0.6, 0.4), '#e9c27a', bevel=0.03)
+    for tx in (-3.7, -3.1):
+        cyl((tx, -2.6, 0.9), 0.14, 0.35, '#e9c27a', verts=12)
+    cyl((-3.4, -2.6, 1.1), 0.02, 0.4, '#5d4037', verts=6)
+    fl = mesh([(-3.4, -2.6, 1.3), (-3.1, -2.6, 1.22), (-3.4, -2.6, 1.14)], [(0, 1, 2)], p['castleFlag'])
+    fl.modifiers.new('s', 'SOLIDIFY').thickness = 0.02
+    cyl((-2.2, -3.6, 0.5), 0.18, 0.3, p['bucket'], verts=16)
+    if p['crab']:
+        ball((3.6, -3.4, 0.42), 0.18, '#ef5350', scale=(1.4, 1.0, 0.6))
+    ball((-1.2, -3.8, 0.36), 0.16, p['starfish'], scale=(1.4, 1.4, 0.35))
+    ball((-5.0, -3.4, 0.36), 0.12, '#ffe0f0', scale=(1.2, 1, 0.5))
+    if p['extraShell']:
+        ball((-4.4, -3.8, 0.36), 0.12, '#fff3e0', scale=(1.2, 1, 0.5))
+    light_and_camera((-0.4, 0.9, 1.6), (3.0, -16.0, 11.0), 14.6)
+
+
 def render(name, p):
     BUILD(p)
     sc = bpy.context.scene
@@ -563,7 +681,7 @@ def render(name, p):
     print('RENDERED', name)
 
 SCENE = os.environ.get('DUSK_SCENE', 'harbour')
-BUILD, START, CHANGES = {'market': (build_market, MARKET, MARKET_POOL), 'attic': (build_attic, ATTIC, ATTIC_POOL)}.get(SCENE, (build, BASE, POOL))
+BUILD, START, CHANGES = {'market': (build_market, MARKET, MARKET_POOL), 'attic': (build_attic, ATTIC, ATTIC_POOL), 'cove': (build_cove, COVE, COVE_POOL)}.get(SCENE, (build, BASE, POOL))
 if ONLY in (None, 'base'):
     render('base', copy.deepcopy(START))
 for k, change in CHANGES.items():

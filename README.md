@@ -8,10 +8,10 @@ A spot the difference game where **the sun sets across both pictures**. A line o
 the two near-identical scenes; a difference the dusk has swallowed is still there but dim, and worth
 half. Hunt the strip the dusk reaches next, or take the easy finds in the light?
 
-- **Six original scenes**: Fruit Market Lane, Toymaker's Attic and Lantern Harbour Festival built
-  and rendered in 3D by our own Blender script (`art/render.py`: primitives, materials, sun and
-  soft shadows; it renders the original picture and one picture per difference), and Lighthouse
-  Cove, Glasshouse Garden and Hilltop Station painted in code by our own prop library.
+- **Six original scenes**: Lighthouse Cove, Fruit Market Lane, Toymaker's Attic and Lantern
+  Harbour Festival built and rendered in 3D by our own Blender script (`art/render.py`: primitives,
+  materials, sun and soft shadows; it renders the original picture and one picture per difference),
+  and Glasshouse Garden and Hilltop Station painted in code by our own prop library.
 - **Differences hidden by design** in the scenes' own objects (a missing chimney, a sail stripe, a
   clock hand, a lemon turned lime, a mirrored wheelbarrow): 108 designed into the pools, 5 to 10 picked a run
   by seed. Every one is measured from the pixels (size, contrast, hit circle) and dropped if unfair.
