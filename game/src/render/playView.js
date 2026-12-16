@@ -8,6 +8,7 @@ import { drawMisses, shakeOffset } from '../feel/missFeedback.js';
 import { drawTopBar } from '../hud/topBar.js';
 import { drawDuskBar } from '../hud/duskBar.js';
 import { LEVELS } from '../levels/setsThatRaiseTheDifficulty.js';
+import { calloutFor, drawCallout } from '../feel/bigCallouts.js';
 
 export function drawBackdrop(ctx) {
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
@@ -103,4 +104,5 @@ export function drawPlay(ctx, prep, hunt, view) {
   ctx.fillRect(0, BAR_Y - 2, VIEW_W, VIEW_H - BAR_Y + 2);
   ctx.restore();
   drawDuskBar(ctx, hunt);
+  if (!view.noCallout) drawCallout(ctx, calloutFor(hunt), PANEL_Y + 124, VIEW_W);
 }

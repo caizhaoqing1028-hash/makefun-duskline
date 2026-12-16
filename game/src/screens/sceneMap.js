@@ -43,9 +43,9 @@ export function drawSceneMap(ctx, progress, unlocked, selected) {
   ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
   ctx.fillStyle = '#ffe9c4';
   ctx.fillText('Spot the differences before the dusk sweeps across both pictures.', VIEW_W / 2, 118);
-  ctx.font = '17px "Trebuchet MS", sans-serif';
-  ctx.fillStyle = '#d9ccff';
-  ctx.fillText('Hunt where the dark arrives next, or take the easy finds in the light? A miss feeds the dusk; a lantern lights a circle for good.', VIEW_W / 2, 150);
+  ctx.font = '900 30px "Trebuchet MS", sans-serif';
+  ctx.fillStyle = '#ffab2e';
+  ctx.fillText('EACH SET HIDES MORE · IN LESS DAYLIGHT', VIEW_W / 2, 154);
   for (let i = 0; i < LEVELS.length; i += 1) {
     const r = cardRect(i);
     const lv = LEVELS[i];
@@ -91,6 +91,30 @@ export function drawSceneMap(ctx, progress, unlocked, selected) {
       ctx.fillStyle = '#ffffff';
       ctx.fillText('CLEAR THE SCENE BEFORE', r.x + r.w / 2, r.y + r.h / 2 - 26);
     }
+    // The set's size as a big badge: 5 to 10 differences, warmer as the sets get harder.
+    const heat = ['#3ddc84', '#9ee35a', '#ffd23f', '#ffab2e', '#ff7a45', '#ff4f6d'][i];
+    const bx = r.x + 46;
+    const by = r.y + 44;
+    ctx.beginPath();
+    ctx.arc(bx, by, 36, 0, Math.PI * 2);
+    ctx.fillStyle = heat;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#2c2342';
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = '900 40px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = '#2c2342';
+    ctx.fillText(String(lv.diffs), bx, by + 2);
+    ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+    const per = `${(lv.dusk / lv.diffs).toFixed(0)}s EACH`;
+    const pw = ctx.measureText(per).width + 16;
+    ctx.fillStyle = '#2c2342';
+    ctx.beginPath();
+    ctx.roundRect(bx + 40, by - 12, pw, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = heat;
+    ctx.fillText(per, bx + 40 + pw / 2, by + 1);
     ctx.restore();
   }
   ctx.textAlign = 'center';

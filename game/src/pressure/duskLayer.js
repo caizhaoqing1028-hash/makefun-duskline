@@ -25,9 +25,9 @@ export function drawDusk(ctx, px, hunt, glows) {
   g.clearRect(0, 0, PANEL_W, PANEL_H);
   const feather = 26;
   const grad = from === 'west' ? g.createLinearGradient(lx - feather, 0, lx + 2, 0) : g.createLinearGradient(lx + feather, 0, lx - 2, 0);
-  grad.addColorStop(0, 'rgba(26,18,84,0.6)');
+  grad.addColorStop(0, 'rgba(26,18,84,0.48)');
   grad.addColorStop(1, 'rgba(26,18,84,0)');
-  g.fillStyle = 'rgba(26,18,84,0.6)';
+  g.fillStyle = 'rgba(26,18,84,0.48)';
   if (from === 'west') g.fillRect(0, 0, Math.max(0, lx - feather), PANEL_H);
   else g.fillRect(lx + feather, 0, PANEL_W, PANEL_H);
   g.fillStyle = grad;

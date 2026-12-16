@@ -6,10 +6,12 @@
 //   hint   - Fruit Market: a lantern just lit in the dark, rescuing a swallowed difference.
 //   hard   - Toymaker's Attic, 9 differences: a misclick just pushed the shadow.
 //   result - Hilltop Station cleared: stars, daylight and dusk finds, misses and the scene path.
+//   map    - the six scenes, each set hiding more differences in less daylight.
 import { advance, createHunt, tap, useLantern } from '../hunt/huntState.js';
 import { prepareScene } from '../hunt/prepareScene.js';
 import { drawPlay } from '../render/playView.js';
 import { drawResultCard } from '../screens/cards.js';
+import { drawSceneMap } from '../screens/sceneMap.js';
 import { duskLineX, secondsUntilDark } from '../pressure/timePressureInTheFrame.js';
 
 const STEP = 1 / 60;
@@ -109,7 +111,7 @@ function cover(seed) {
   runToDusk(hunt, snap);
   const target = sorted[k];
   const cursor = { x: target.m.cx - 60, y: target.m.cy + 40 };
-  return { prep, hunt, view: { cursor, keyboard: false } };
+  return { prep, hunt, view: { cursor, keyboard: false, noCallout: true } };
 }
 
 function hint(seed) {
@@ -163,10 +165,15 @@ function result(seed) {
   if (last) tapDiff(hunt, last);
   runTo(hunt, hunt.clock + 1.5);
   const progress = [3, 3, 2, hunt.stars.count];
-  return { prep, hunt, view: { cursor: null, keyboard: false }, progress };
+  return { prep, hunt, view: { cursor: null, keyboard: false, noCallout: true }, progress };
 }
 
-const STAGES = { cover, hint, hard, result };
+/** The scene map after five scenes cleared: six sets side by side, each hiding more. */
+function map() {
+  return { mapOnly: true, stars: [3, 3, 2, 3, 2], unlocked: 5, selected: 5 };
+}
+
+const STAGES = { cover, hint, hard, result, map };
 
 /** Stage the named moment; returns something with draw(ctx). */
 export function stageShot(name, seed) {
@@ -174,6 +181,10 @@ export function stageShot(name, seed) {
   return {
     ...s,
     draw(ctx) {
+      if (s.mapOnly) {
+        drawSceneMap(ctx, s.stars, s.unlocked, s.selected);
+        return;
+      }
       drawPlay(ctx, s.prep, s.hunt, s.view);
       if (name === 'result') drawResultCard(ctx, s.prep, s.hunt, s.progress);
     },
