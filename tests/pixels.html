@@ -32,7 +32,7 @@ for (let li = 0; li < LEVELS.length; li += 1) {
         const i = (y * 800 + x) * 4;
         const d = Math.abs(L[i] - R[i]) + Math.abs(L[i + 1] - R[i + 1]) + Math.abs(L[i + 2] - R[i + 2]);
         if (d === 0) continue;
-        const inside = p.diffs.some((f) => x >= f.m.box.x0 - 3 && x <= f.m.box.x1 + 3 && y >= f.m.box.y0 - 3 && y <= f.m.box.y1 + 3);
+        const inside = p.diffs.some((f) => x >= f.m.extent.x0 && x <= f.m.extent.x1 && y >= f.m.extent.y0 && y <= f.m.extent.y1);
         if (!inside) stray += 1;
       }
     }

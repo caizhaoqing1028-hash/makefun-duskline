@@ -24,11 +24,76 @@ export function drawItem(ctx, it) {
   ctx.restore();
 }
 
-/** Paint every visible item onto ctx, which is SCENE_W × SCENE_H in scene units. */
+/** Backdrop props: they lie flat and cast no shadow; everything else stands on them. */
+const FLAT = new Set(['sky', 'sun', 'cloud', 'hills', 'sea', 'sand', 'land', 'grass', 'glassHouse', 'attic', 'station', 'cobbles', 'rug']);
+
+let layer = null;
+
+function standingLayer(ctx) {
+  const doc = typeof document !== 'undefined' ? document : null;
+  if (!layer && doc) {
+    layer = doc.createElement('canvas');
+    layer.width = SCENE_W;
+    layer.height = SCENE_H;
+  }
+  return layer;
+}
+
+/** Draw the standing props gathered on the layer onto ctx, casting one soft shadow down-right. */
+function flushStanding(ctx, l) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(40,22,70,0.32)';
+  ctx.shadowOffsetX = 5;
+  ctx.shadowOffsetY = 6;
+  ctx.shadowBlur = 7;
+  ctx.drawImage(l, 0, 0);
+  ctx.restore();
+  l.getContext('2d').clearRect(0, 0, SCENE_W, SCENE_H);
+}
+
+/** A warm light from the upper left and a soft vignette, the same over both pictures. */
+function lightTheScene(ctx) {
+  ctx.save();
+  const warm = ctx.createRadialGradient(SCENE_W * 0.2, SCENE_H * 0.1, 40, SCENE_W * 0.2, SCENE_H * 0.1, SCENE_W * 0.9);
+  warm.addColorStop(0, 'rgba(255,236,190,0.16)');
+  warm.addColorStop(1, 'rgba(255,236,190,0)');
+  ctx.fillStyle = warm;
+  ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+  const vig = ctx.createRadialGradient(SCENE_W / 2, SCENE_H / 2, SCENE_H * 0.45, SCENE_W / 2, SCENE_H / 2, SCENE_W * 0.62);
+  vig.addColorStop(0, 'rgba(30,16,60,0)');
+  vig.addColorStop(1, 'rgba(30,16,60,0.22)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+  ctx.restore();
+}
+
+/**
+ * Paint every visible item onto ctx, which is SCENE_W × SCENE_H in scene units. Standing props are
+ * gathered on a layer between backdrops so each run of them casts a soft shadow on what lies
+ * beneath; then the scene is lit.
+ */
 export function drawScene(ctx, items) {
+  const l = standingLayer(ctx);
+  const lc = l ? l.getContext('2d') : null;
+  let pending = false;
   ctx.save();
   ctx.lineCap = 'round';
-  for (const it of items) if (!it.hidden) drawItem(ctx, it);
+  for (const it of items) {
+    if (it.hidden) continue;
+    if (!lc || FLAT.has(it.type)) {
+      if (pending) {
+        flushStanding(ctx, l);
+        pending = false;
+      }
+      drawItem(ctx, it);
+    } else {
+      lc.lineCap = 'round';
+      drawItem(lc, it);
+      pending = true;
+    }
+  }
+  if (pending) flushStanding(ctx, l);
+  lightTheScene(ctx);
   ctx.restore();
 }
 

@@ -37,7 +37,16 @@ export function prepareScene(index, seed) {
   const pool = poolCache.get(scene.id);
   const diffs = pickDifferences(pool, level, createRandom((seed >>> 0) + index * 7919));
   const rightItems = applyDifferences(scene.items, diffs);
-  const right = renderSceneCanvas(rightItems, makeCanvas);
+  // The changed picture is the original with each difference's own region taken from a render of
+  // the changed scene, so outside the declared differences the two pictures are the same pixels.
+  const changed = renderSceneCanvas(rightItems, makeCanvas);
+  const right = makeCanvas(SCENE_W, SCENE_H);
+  const rc = right.getContext('2d', { willReadFrequently: true });
+  rc.drawImage(left, 0, 0);
+  for (const d of diffs) {
+    const e = d.m.extent;
+    rc.drawImage(changed, e.x0, e.y0, e.x1 - e.x0 + 1, e.y1 - e.y0 + 1, e.x0, e.y0, e.x1 - e.x0 + 1, e.y1 - e.y0 + 1);
+  }
   // The hunt's own random source (where lantern circles fall), fresh for each hunt on this run's seed.
   const huntRng = () => createRandom(((seed >>> 0) ^ 0x5a17) >>> 0);
   // Lamps glow at dusk only where the same lamp stands in both pictures, so a lamp that is itself a
